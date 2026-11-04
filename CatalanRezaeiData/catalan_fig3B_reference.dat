@@ -1,0 +1,40 @@
+# Digitized from screenshot:
+# digitised from Catalan and Rezaei (2022), Fig. 3
+# Columns: series y_m value
+#
+# series descriptions:
+# - jg_ref       : Superficial gas velocity from Fig. 3B left axis
+#                  (kept in plotted units from figure, likely m/s)
+# - p_ref_kPa    : Pressure from Fig. 3B right axis (kPa)
+#
+# Notes:
+# - These points are manually digitized for trend-level comparison/calibration.
+# - They are not pixel-perfect extraction.
+
+jg_ref 0.00 0.55
+jg_ref 0.10 0.67
+jg_ref 0.20 0.79
+jg_ref 0.30 0.90
+jg_ref 0.40 1.01
+jg_ref 0.50 1.12
+jg_ref 0.60 1.24
+jg_ref 0.70 1.35
+jg_ref 0.80 1.47
+jg_ref 0.90 1.60
+jg_ref 1.00 1.73
+jg_ref 1.10 1.87
+jg_ref 1.15 1.95
+
+p_ref_kPa 0.00 200.0
+p_ref_kPa 0.10 192.0
+p_ref_kPa 0.20 183.0
+p_ref_kPa 0.30 174.0
+p_ref_kPa 0.40 166.0
+p_ref_kPa 0.50 157.0
+p_ref_kPa 0.60 149.0
+p_ref_kPa 0.70 141.0
+p_ref_kPa 0.80 132.0
+p_ref_kPa 0.90 124.0
+p_ref_kPa 1.00 116.0
+p_ref_kPa 1.10 107.0
+p_ref_kPa 1.15 101.0

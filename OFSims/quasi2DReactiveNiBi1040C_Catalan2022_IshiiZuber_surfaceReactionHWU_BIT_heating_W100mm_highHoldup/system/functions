@@ -1,0 +1,128 @@
+cellProbe
+{
+    type            probes;
+    libs            ("libsampling.so");
+    enabled         true;
+
+    executeControl  writeTime;
+    executeInterval 1;
+    writeControl    writeTime;
+    writeInterval   1;
+
+    fields
+    (
+        p
+        p_rgh
+        alpha.gas
+        alpha.metal
+        alpha.solid
+        CH4.gas
+        Ar.gas
+        H2.gas
+        C_s.gas
+        f0.gas
+        f1.gas
+        f2.gas
+        fDefault.gas
+        d.gas
+        f0.solid
+        f4.solid
+        f8.solid
+        d.solid
+        e.gas
+        T.gas
+        T.metal
+        T.solid
+        k.metal
+        omega.metal
+        nut.metal
+        U.gas
+        U.metal
+        U.solid
+    );
+
+    probeLocations
+    (
+        (0.05 0.575 0.005)
+    );
+
+    writeLocations  true;
+}
+
+axialProfiles
+{
+    type                sets;
+    libs                ("libsampling.so");
+
+    writeControl        writeTime;
+    writeInterval       1;
+
+    interpolationScheme cellPoint;
+    setFormat           raw;
+
+    fields
+    (
+        p
+        p_rgh
+        alpha.gas
+        alpha.metal
+        alpha.solid
+        CH4.gas
+        Ar.gas
+        H2.gas
+        C_s.gas
+        T.gas
+        T.metal
+        T.solid
+        k.metal
+        omega.metal
+        nut.metal
+        d.gas
+        f0.solid
+        f4.solid
+        f8.solid
+        d.solid
+        U.gas
+    );
+
+    sets
+    (
+        axis
+        {
+            type    lineUniform;
+            axis    y;
+            start   (0.05 0.0 0.005);
+            // Sample just inside melt to avoid including the melt/freeboard
+            // interface point (which can appear as a sharp jump in alpha_g).
+            end     (0.05 1.149 0.005);
+            nPoints 116;
+        }
+    );
+}
+
+alphaFloor
+{
+    // Keep phase fractions strictly positive. The residual metal seeded in
+    // the freeboard drains under gravity; the first cell reaching exactly
+    // alpha = 0 makes the phase energy matrix singular (LU crash, t=6.418 s).
+    // fvConstraints 'bound' is never applied to alpha by this solver
+    // ("defined ... but never used"), hence this functionObject.
+    type            coded;
+    libs            ("libutilityFunctionObjects.so");
+    name            alphaFloor;
+
+    codeExecute
+    #{
+        const wordList alphaNames
+        ({
+            "alpha.gas", "alpha.metal", "alpha.solid"
+        });
+
+        forAll(alphaNames, i)
+        {
+            volScalarField& a =
+                mesh().lookupObjectRef<volScalarField>(alphaNames[i]);
+            a.primitiveFieldRef() = max(a.primitiveField(), scalar(1e-9));
+        }
+    #};
+}

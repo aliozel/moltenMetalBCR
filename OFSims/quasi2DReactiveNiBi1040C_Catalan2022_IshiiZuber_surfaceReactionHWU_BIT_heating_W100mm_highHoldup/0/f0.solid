@@ -1,0 +1,44 @@
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      f0.solid;
+}
+
+dimensions      [];
+
+internalField   uniform 1;
+
+boundaryField
+{
+    inlet
+    {
+        type        fixedValue;
+        value       uniform 1;
+    }
+    outlet
+    {
+        type        zeroGradient;
+    }
+    leftWall
+    {
+        type            zeroGradient;
+    }
+    rightWall
+    {
+        type            zeroGradient;
+    }
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+sources
+{
+    surfaceReactionDrivenPhaseChange
+    {
+        type            interfacialGrowthSizeGroup;
+    }
+}

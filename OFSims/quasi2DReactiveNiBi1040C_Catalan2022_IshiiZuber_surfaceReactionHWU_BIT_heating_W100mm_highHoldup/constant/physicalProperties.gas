@@ -1,0 +1,126 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      physicalProperties.gas;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            heRhoThermo;
+    mixture         multicomponentMixture;
+    transport       const;
+    thermo          hConst;
+    equationOfState perfectGas;
+    specie          specie;
+    energy          sensibleInternalEnergy;
+}
+
+defaultSpecie Ar;
+
+species
+(
+    Ar
+    CH4
+    H2
+    C_s
+);
+
+Ar
+{
+    specie
+    {
+        molWeight       39.948;
+    }
+
+    thermodynamics
+    {
+        Cp              520.1321372322329;
+        hf              0;
+        Tref            298.15;
+        hsRef           62054.596715790234;
+    }
+
+    transport
+    {
+        mu              2.3e-5;
+        Pr              0.67;
+    }
+}
+
+CH4
+{
+    specie
+    {
+        molWeight       16.043;
+    }
+
+    thermodynamics
+    {
+        Cp              2218.2610869633636;
+        hf              0;
+        Tref            298.15;
+        hsRef           154519.54307812682;
+    }
+
+    transport
+    {
+        mu              1.1e-5;
+        Pr              0.72;
+    }
+}
+
+H2
+{
+    specie
+    {
+        molWeight       2.016;
+    }
+
+    thermodynamics
+    {
+        Cp              14124.237409798236;
+        hf              0;
+        Tref            298.15;
+        hsRef           1229641.3837313436;
+    }
+
+    transport
+    {
+        mu              8.9e-6;
+        Pr              0.69;
+    }
+}
+
+C_s
+{
+    specie
+    {
+        molWeight       12.011;
+    }
+
+    thermodynamics
+    {
+        Cp              1392.2373339566432;
+        hf              0;
+        Tref            298.15;
+        hsRef           206390.56111917316;
+    }
+
+    transport
+    {
+        mu              1e-5;
+        Pr              1.0;
+    }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,73 @@
+# Digitized from screenshot:
+# digitised from Catalan and Rezaei (2022), Fig. 3
+# Columns: series y_m value
+#
+# series descriptions:
+# - alpha_ref          : Gas holdup (dimensionless), digitized from green dashed line
+#                        on right axis (converted from % to fraction)
+# - dvs_ref            : Mean bubble diameter (m), digitized from red dashed line
+#                        on right axis (converted from cm to m)
+# - aReactive_ref      : Reactive area density proxy (1/m), computed as 6*alpha_ref/dvs_ref
+#                        for consistency with OpenFOAM comparison scripts
+# - aSurface_ref_cm2   : Directly digitized black curve from left axis of Fig. 3C
+#                        (reactive surface area in plotted units, cm^2)
+#
+# Notes:
+# - Digitized values are manual trend-level estimates.
+# - They are suitable for comparison/calibration, not pixel-perfect extraction.
+
+alpha_ref 0.00 0.0028
+alpha_ref 0.10 0.0033
+alpha_ref 0.20 0.0038
+alpha_ref 0.30 0.0043
+alpha_ref 0.40 0.0048
+alpha_ref 0.50 0.0053
+alpha_ref 0.60 0.0058
+alpha_ref 0.70 0.0064
+alpha_ref 0.80 0.0070
+alpha_ref 0.90 0.0076
+alpha_ref 1.00 0.0082
+alpha_ref 1.10 0.0088
+alpha_ref 1.15 0.0092
+
+dvs_ref 0.00 0.00800
+dvs_ref 0.10 0.00790
+dvs_ref 0.20 0.00780
+dvs_ref 0.30 0.00770
+dvs_ref 0.40 0.00760
+dvs_ref 0.50 0.00750
+dvs_ref 0.60 0.00740
+dvs_ref 0.70 0.00730
+dvs_ref 0.80 0.00720
+dvs_ref 0.90 0.00715
+dvs_ref 1.00 0.00710
+dvs_ref 1.10 0.00705
+dvs_ref 1.15 0.00700
+
+aReactive_ref 0.00 2.100000
+aReactive_ref 0.10 2.506329
+aReactive_ref 0.20 2.923077
+aReactive_ref 0.30 3.350649
+aReactive_ref 0.40 3.789474
+aReactive_ref 0.50 4.240000
+aReactive_ref 0.60 4.702703
+aReactive_ref 0.70 5.260274
+aReactive_ref 0.80 5.833333
+aReactive_ref 0.90 6.377622
+aReactive_ref 1.00 6.929577
+aReactive_ref 1.10 7.489362
+aReactive_ref 1.15 7.885714
+
+aSurface_ref_cm2 0.00 0.0
+aSurface_ref_cm2 0.10 1.7
+aSurface_ref_cm2 0.20 3.8
+aSurface_ref_cm2 0.30 6.4
+aSurface_ref_cm2 0.40 9.5
+aSurface_ref_cm2 0.50 12.9
+aSurface_ref_cm2 0.60 16.8
+aSurface_ref_cm2 0.70 21.0
+aSurface_ref_cm2 0.80 25.7
+aSurface_ref_cm2 0.90 30.8
+aSurface_ref_cm2 1.00 35.0
+aSurface_ref_cm2 1.10 36.5
+aSurface_ref_cm2 1.15 38.0

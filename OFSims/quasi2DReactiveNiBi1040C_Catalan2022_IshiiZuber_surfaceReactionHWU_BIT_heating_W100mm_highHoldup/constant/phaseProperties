@@ -1,0 +1,180 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      phaseProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+phases (gas metal solid);
+
+populationBalances (bubbles particles);
+
+gas
+{
+    type            reactingPhaseModel;
+
+    diameterModel   velocityGroup;
+    velocityGroupCoeffs
+    {
+        populationBalance bubbles;
+
+        shapeModel      spherical;
+
+        // Widened size-group grid for hydrostatic-pressure + composition
+        // driven bubble expansion. Formation diameter 8.09 mm (Catalan
+        // 3 mm capillary) sits on node f1. Largest node from the
+        // hydrostatic decompression of this column:
+        //   p_bottom = p_top + rho_mix g H_melt
+        //            ~ 1e5 + 0.95*9500*9.81*1.15 ~ 202 kPa  (5% holdup)
+        //   decompression factor p_bottom/p_top ~ 2.02 -> d x1.26
+        //   CH4 -> 2H2 mole increase at ~88% conversion (x_CH4,in 0.80)
+        //   ~x1.69 -> d x1.19; combined d_top ~ 8.09e-3*1.50 ~ 12.2 mm.
+        // Geometric spacing (ratio ~1.0715) to 13.11 mm for headroom.
+        sizeGroups
+        (
+           f0 { dSph 7.55e-3; }
+           f1 { dSph 8.09e-3; }
+           f2 { dSph 8.67e-3; }
+           f3 { dSph 9.29e-3; }
+           f4 { dSph 9.95e-3; }
+           f5 { dSph 10.66e-3; }
+           f6 { dSph 11.42e-3; }
+           f7 { dSph 12.24e-3; }
+           f8 { dSph 13.11e-3; }
+        );
+    }
+
+    residualAlpha   1e-6;
+}
+
+metal
+{
+    type            purePhaseModel;
+
+    diameterModel   constant;
+
+    constantCoeffs
+    {
+        d           1e-4;
+    }
+
+    residualAlpha   1e-6;
+}
+
+solid
+{
+    type            purePhaseModel;
+
+    diameterModel   velocityGroup;
+    velocityGroupCoeffs
+    {
+        populationBalance particles;
+
+        shapeModel      spherical;
+
+        // Carbon particle size distribution, 1-10 mm (geometric, ratio
+        // ~1.334). Carbon is a reaction product: it is seeded at the fine
+        // end (f0 = 1 mm) and grows up the size coordinate as reaction-
+        // deposited carbon mass is routed into the size groups by the
+        // interfacialGrowthSizeGroup field sources on f*.solid (the
+        // growth mechanism). Coalescence/breakup kernels are left off for
+        // now (add to populationBalanceCoeffs/particles to model
+        // agglomeration once the growth-only behaviour is characterised).
+        sizeGroups
+        (
+           f0 { dSph 1.000e-3; }
+           f1 { dSph 1.334e-3; }
+           f2 { dSph 1.778e-3; }
+           f3 { dSph 2.371e-3; }
+           f4 { dSph 3.162e-3; }
+           f5 { dSph 4.217e-3; }
+           f6 { dSph 5.623e-3; }
+           f7 { dSph 7.499e-3; }
+           f8 { dSph 10.00e-3; }
+        );
+    }
+
+    residualAlpha   1e-6;
+}
+
+blending
+{
+    default
+    {
+        type            linear;
+        minFullyContinuousAlpha.gas 0.7;
+        minPartlyContinuousAlpha.gas 0.3;
+        minFullyContinuousAlpha.metal 0.7;
+        minPartlyContinuousAlpha.metal 0.3;
+        minFullyContinuousAlpha.solid none;
+        minPartlyContinuousAlpha.solid none;
+    }
+
+    segregated
+    {
+        type            linear;
+        minFullyContinuousAlpha.gas 0.7;
+        minPartlyContinuousAlpha.gas 0.5;
+        minFullyContinuousAlpha.metal 0.7;
+        minPartlyContinuousAlpha.metal 0.5;
+        minFullyContinuousAlpha.solid none;
+        minPartlyContinuousAlpha.solid none;
+    }
+}
+
+surfaceTension
+{
+    gas_metal
+    {
+        type            constant;
+        sigma           0.37;
+    }
+}
+
+populationBalanceCoeffs
+{
+    bubbles
+    {
+        continuousPhase metal;
+
+        coalescenceModels
+        (
+        );
+
+        binaryBreakupModels
+        (
+        );
+
+        breakupModels
+        (
+        );
+    }
+
+    particles
+    {
+        continuousPhase metal;
+
+        coalescenceModels
+        (
+        );
+
+        binaryBreakupModels
+        (
+        );
+
+        breakupModels
+        (
+        );
+    }
+}
+
+// ************************************************************************* //

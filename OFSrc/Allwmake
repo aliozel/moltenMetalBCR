@@ -1,0 +1,8 @@
+#!/bin/sh
+# Build the custom libraries into $FOAM_USER_LIBBIN (source the OpenFOAM 13 bashrc first)
+cd "${0%/*}" || exit 1
+set -e
+for lib in phaseSpecificSurfaceReactions kOmegaSSTBIT wallLubricationBounded sizeGroupsPositive AkitaYoshidaDiameter
+do
+    wmake "$lib"
+done

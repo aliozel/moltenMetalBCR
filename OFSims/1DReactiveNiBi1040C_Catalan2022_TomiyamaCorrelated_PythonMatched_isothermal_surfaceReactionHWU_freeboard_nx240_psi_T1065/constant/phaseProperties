@@ -1,0 +1,150 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      phaseProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+phases (gas metal solid);
+
+populationBalances (bubbles particles);
+
+gas
+{
+    type            reactingPhaseModel;
+
+    diameterModel   velocityGroup;
+    velocityGroupCoeffs
+    {
+        populationBalance bubbles;
+
+        shapeModel      spherical;
+
+        sizeGroups
+        (
+           f0 { dSph 8.0091e-3; }
+           f1 { dSph 8.09e-3; }
+           f2 { dSph 8.1709e-3; }
+        );
+    }
+
+    residualAlpha   1e-6;
+}
+
+metal
+{
+    type            purePhaseModel;
+
+    diameterModel   constant;
+
+    constantCoeffs
+    {
+        d           1e-4;
+    }
+
+    residualAlpha   1e-6;
+}
+
+solid
+{
+    type            purePhaseModel;
+
+    diameterModel   velocityGroup;
+    velocityGroupCoeffs
+    {
+        populationBalance particles;
+
+        shapeModel      spherical;
+
+        sizeGroups
+        (
+           f0 { dSph 6.336e-3; }
+           f1 { dSph 6.4e-3; }
+           f2 { dSph 6.464e-3; }
+        );
+    }
+
+    residualAlpha   1e-6;
+}
+
+blending
+{
+    default
+    {
+        type            linear;
+        minFullyContinuousAlpha.gas 0.7;
+        minPartlyContinuousAlpha.gas 0.3;
+        minFullyContinuousAlpha.metal 0.7;
+        minPartlyContinuousAlpha.metal 0.3;
+        minFullyContinuousAlpha.solid none;
+        minPartlyContinuousAlpha.solid none;
+    }
+
+    segregated
+    {
+        type            linear;
+        minFullyContinuousAlpha.gas 0.7;
+        minPartlyContinuousAlpha.gas 0.5;
+        minFullyContinuousAlpha.metal 0.7;
+        minPartlyContinuousAlpha.metal 0.5;
+        minFullyContinuousAlpha.solid none;
+        minPartlyContinuousAlpha.solid none;
+    }
+}
+
+surfaceTension
+{
+    gas_metal
+    {
+        type            constant;
+        sigma           0.37;
+    }
+}
+
+populationBalanceCoeffs
+{
+    bubbles
+    {
+        continuousPhase gas;
+
+        coalescenceModels
+        (
+        );
+
+        binaryBreakupModels
+        (
+        );
+
+        breakupModels
+        (
+        );
+    }
+
+    particles
+    {
+        continuousPhase metal;
+
+        coalescenceModels
+        (
+        );
+
+        binaryBreakupModels
+        (
+        );
+
+        breakupModels
+        (
+        );
+    }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,36 @@
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      p_rgh;
+}
+
+dimensions      [1 -1 -2 0 0 0 0];
+
+internalField   uniform 2e5;
+
+boundaryField
+{
+    inlet
+    {
+        type        fixedFluxPressure;
+        value       $internalField;
+    }
+    outlet
+    {
+        type        prghPressure;
+        p           uniform 1e5;
+        value       $internalField;
+    }
+    wall
+    {
+        type            fixedFluxPressure;
+        value           $internalField;
+    }
+    bottomWall
+    {
+        type            fixedFluxPressure;
+        value           $internalField;
+    }
+}

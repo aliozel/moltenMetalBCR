@@ -1,0 +1,56 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// Quasi-2D planar column: W = 0.1 m (x), H = 1.3 m (1.15 m melt + 0.15 m freeboard) (y, vertical),
+// one cell of depth 0.01 m (z, empty patches -> 2D).
+
+convertToMeters 1;
+
+vertices
+(
+    (0   0   0)
+    (0.1 0   0)
+    (0.1 1.3 0)
+    (0   1.3 0)
+    (0   0   0.01)
+    (0.1 0   0.01)
+    (0.1 1.3 0.01)
+    (0   1.3 0.01)
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) (20 260 1) simpleGrading (1 1 1)
+);
+
+boundary
+(
+    inlet
+    {
+        type patch;
+        faces ((0 1 5 4));
+    }
+    outlet
+    {
+        type patch;
+        faces ((3 2 6 7));
+    }
+    leftWall
+    {
+        type wall;
+        faces ((0 3 7 4));
+    }
+    rightWall
+    {
+        type wall;
+        faces ((1 2 6 5));
+    }
+    frontAndBack
+    {
+        type empty;
+        faces ((0 1 2 3) (4 5 6 7));
+    }
+);

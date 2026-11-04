@@ -1,0 +1,269 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      functions;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Instantaneous molar fluxes of CH4 and Ar of the gas phase [mol m-2 s-1, vertical component] and
+// interfacial area density 6 alpha/d [1/m]; their time averages give flux-based conversion and
+// d32 = 6 <alpha>/<aInt> profiles (no products of averaged fields)
+gasFluxes
+{
+    type            coded;
+    libs            ("libutilityFunctionObjects.so");
+    name            gasFluxes;
+    codeExecute
+    #{
+        const scalar Rgas = 8.314462618;
+        const scalar MCH4 = 16.043e-3, MH2 = 2.016e-3, MAr = 39.948e-3;
+        const wordList names({"NCH4", "NAr", "aInt"});
+        if (!mesh().foundObject<volScalarField>("NCH4"))
+        {
+            forAll(names, i)
+            {
+                volScalarField* fld = new volScalarField
+                (
+                    IOobject
+                    (
+                        names[i], mesh().time().name(), mesh(),
+                        IOobject::NO_READ, IOobject::NO_WRITE
+                    ),
+                    mesh(),
+                    dimensionedScalar(dimless, 0)
+                );
+                fld->store();
+            }
+        }
+        const scalarField& a = mesh().lookupObject<volScalarField>("alpha.gas").primitiveField();
+        const scalarField& p = mesh().lookupObject<volScalarField>("p").primitiveField();
+        const scalarField& T = mesh().lookupObject<volScalarField>("T.gas").primitiveField();
+        const scalarField& Yc = mesh().lookupObject<volScalarField>("CH4.gas").primitiveField();
+        const scalarField& Yh = mesh().lookupObject<volScalarField>("H2.gas").primitiveField();
+        const scalarField& Ya = mesh().lookupObject<volScalarField>("Ar.gas").primitiveField();
+        const scalarField& d = mesh().lookupObject<volScalarField>("d.gas").primitiveField();
+        const vectorField& U = mesh().lookupObject<volVectorField>("U.gas").primitiveField();
+        scalarField& Nc = mesh().lookupObjectRef<volScalarField>("NCH4").primitiveFieldRef();
+        scalarField& Na = mesh().lookupObjectRef<volScalarField>("NAr").primitiveFieldRef();
+        scalarField& ai = mesh().lookupObjectRef<volScalarField>("aInt").primitiveFieldRef();
+        forAll(a, i)
+        {
+            const scalar sumN = max(Yc[i]/MCH4 + Yh[i]/MH2 + Ya[i]/MAr, small);
+            const scalar C = p[i]/(Rgas*T[i]);
+            Nc[i] = a[i]*C*(Yc[i]/MCH4)/sumN*U[i].y();
+            Na[i] = a[i]*C*(Ya[i]/MAr)/sumN*U[i].y();
+            ai[i] = 6*a[i]/max(d[i], small);
+        }
+    #};
+}
+
+// Outlet: area-integrated instantaneous fluxes through the plane y = 1.10 m (time series)
+plane110
+{
+    type            surfaceFieldValue;
+    libs            ("libfieldFunctionObjects.so");
+    writeControl    runTime;
+    writeInterval   0.1;
+    writeFields     false;
+    select          sampledSurface;
+    sampledSurface
+    {
+        type        cuttingPlane;
+        planeType   pointAndNormal;
+        pointAndNormalDict
+        {
+            point   (0 1.10 0);
+            normal  (0 1 0);
+        }
+        interpolate false;
+    }
+    operation       areaIntegrate;
+    fields          (NCH4 NAr alpha.gas aInt);
+}
+
+probes
+{
+    type            probes;
+    libs            ("libsampling.so");
+    writeControl    runTime;
+    writeInterval   0.05;
+    fields          (alpha.gas U.gas U.metal d.gas k.metal);
+    probeLocations
+    (
+        (0 0.3 0)
+        (0 0.6 0)
+        (0 0.9 0)
+        (0.025 0.6 0)
+        (0.042 0.6 0)
+    );
+}
+
+meltAverage
+{
+    type            volFieldValue;
+    libs            ("libfieldFunctionObjects.so");
+    writeControl    runTime;
+    writeInterval   0.1;
+    writeFields     false;
+    select          cellZone;
+    cellZone
+    {
+        type    box;
+        box     (-0.06 -0.001 -0.06) (0.06 1.10 0.06);
+    }
+    operation       volAverage;
+    fields          (alpha.gas alpha.solid aInt k.metal);
+}
+
+// Maximum phase speeds in the melt below the measurement plane (checks that the velocity bounds
+// of the freeboard never act in the melt)
+meltMaxSpeed
+{
+    type            volFieldValue;
+    libs            ("libfieldFunctionObjects.so");
+    writeControl    runTime;
+    writeInterval   0.1;
+    writeFields     false;
+    select          cellZone;
+    cellZone
+    {
+        type    box;
+        box     (-0.06 -0.001 -0.06) (0.06 1.10 0.06);
+    }
+    operation       maxMag;
+    fields          (U.gas U.metal U.solid);
+}
+
+meltGasWeighted
+{
+    $meltAverage;
+    weightField     alpha.gas;
+    fields          (d.gas CH4.gas H2.gas Ar.gas);
+}
+
+bubbleSizeDistribution
+{
+    type                populationBalanceSizeDistribution;
+    libs                ("libmultiphaseEulerFunctionObjects.so");
+    writeControl        runTime;
+    writeInterval       1;
+    populationBalance   bubbles;
+    functionType        volumeConcentration;
+    coordinateType      diameter;
+    normalise           true;
+    setFormat           raw;
+    cellZone
+    {
+        type    box;
+        box     (-0.06 -0.001 -0.06) (0.06 1.10 0.06);
+    }
+}
+
+fieldAverage
+{
+    type            fieldAverage;
+    libs            ("libfieldFunctionObjects.so");
+    startTime       20;   // OF13 keyword (timeStart is ignored)
+    writeControl    writeTime;
+    fields
+    (
+            alpha.gas { mean on; prime2Mean off; base time; }
+            alpha.solid { mean on; prime2Mean off; base time; }
+            aInt { mean on; prime2Mean off; base time; }
+            NCH4 { mean on; prime2Mean off; base time; }
+            NAr { mean on; prime2Mean off; base time; }
+            d.gas { mean on; prime2Mean off; base time; }
+            U.gas { mean on; prime2Mean off; base time; }
+            U.metal { mean on; prime2Mean on; base time; }
+            k.metal { mean on; prime2Mean off; base time; }
+    );
+}
+
+// Cross-section-averaged axial profiles of the time-averaged fields (last write = full window)
+layerProfiles
+{
+    type            layerAverage;
+    libs            ("libfieldFunctionObjects.so");
+    startTime       20;   // OF13 keyword (timeStart is ignored)
+    writeControl    writeTime;
+    setFormat       raw;
+    patches         (bottomWall inlet0);
+    axis            y;
+    fields          (alphaMean.gas alphaMean.solid aIntMean NCH4Mean NArMean dMean.gas UMean.gas UMean.metal UPrime2Mean.metal kMean.metal);
+}
+
+// Radial profiles (through the axis, along x) of the time-averaged fields
+radialProfiles
+{
+    type                sets;
+    libs                ("libsampling.so");
+    startTime           20;   // OF13 keyword (timeStart is ignored)
+    writeControl        writeTime;
+    interpolationScheme cell;
+    setFormat           raw;
+    fields              (alphaMean.gas alphaMean.solid aIntMean NCH4Mean NArMean dMean.gas UMean.gas UMean.metal UPrime2Mean.metal kMean.metal);
+    sets
+    (
+        y025
+        {
+            type    lineUniform;
+            axis    x;
+            start   (-0.048 0.25 0);
+            end     (0.048 0.25 0);
+            nPoints 101;
+        }
+        y050
+        {
+            type    lineUniform;
+            axis    x;
+            start   (-0.048 0.5 0);
+            end     (0.048 0.5 0);
+            nPoints 101;
+        }
+        y075
+        {
+            type    lineUniform;
+            axis    x;
+            start   (-0.048 0.75 0);
+            end     (0.048 0.75 0);
+            nPoints 101;
+        }
+        y100
+        {
+            type    lineUniform;
+            axis    x;
+            start   (-0.048 1 0);
+            end     (0.048 1 0);
+            nPoints 101;
+        }
+    );
+}
+
+alphaFloor
+{
+    type            coded;
+    libs            ("libutilityFunctionObjects.so");
+    name            alphaFloor;
+    codeExecute
+    #{
+        const wordList alphaNames
+        ({
+            "alpha.gas", "alpha.metal", "alpha.solid"
+        });
+        forAll(alphaNames, i)
+        {
+            volScalarField& a =
+                mesh().lookupObjectRef<volScalarField>(alphaNames[i]);
+            a.primitiveFieldRef() = max(a.primitiveField(), scalar(1e-9));
+        }
+    #};
+}

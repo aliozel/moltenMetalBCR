@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite the manuscript listed under preferred-citation."
+title: "moltenMetalBCR: three-phase Eulerian modelling of methane decomposition in molten-metal bubble column reactors"
+type: software
+authors:
+  - family-names: Pagano
+    given-names: Rogerio Luz
+  - family-names: Yiu
+    given-names: Humphrey
+  - family-names: Ozel
+    given-names: Ali
+repository-code: "https://github.com/aliozel/moltenMetalBCR"
+license: GPL-3.0
+preferred-citation:
+  type: article
+  title: "Development of Three-Phase Eulerian Modelling for Methane Decomposition in Molten-Metal Bubble Column Reactors"
+  authors:
+    - family-names: Pagano
+      given-names: Rogerio Luz
+    - family-names: Yiu
+      given-names: Humphrey
+    - family-names: Ozel
+      given-names: Ali
+  journal: "Chemical Engineering Science"
+  year: 2026
+  notes: "submitted"

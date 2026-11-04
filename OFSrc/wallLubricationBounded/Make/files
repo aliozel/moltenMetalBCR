@@ -1,0 +1,3 @@
+TomiyamaBoundedWallLubrication.C
+
+LIB = $(FOAM_USER_LIBBIN)/libwallLubricationBounded

@@ -1,0 +1,113 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+convertToMeters 1;
+
+// Catalan-Rezaei 2022 Figure-3 baseline geometry:
+// Total height H = 1.20 m with melt height Lm = 1.15 m
+// (0.05 m gas headspace/freeboard above melt),
+// equivalent column diameter D = 0.03 m.
+// We use a 1D axial mesh with a square periodic cross-section preserving area:
+// side = sqrt(pi*D^2/4) = 0.0265868077636 m.
+
+vertices
+(
+    (0                   0    0)
+    (0.0265868077636     0    0)
+    (0.0265868077636  1.20    0)
+    (0                1.20    0)
+    (0                   0    0.0265868077636)
+    (0.0265868077636     0    0.0265868077636)
+    (0.0265868077636  1.20    0.0265868077636)
+    (0                1.20    0.0265868077636)
+);
+
+blocks
+(
+    // Keep dy = 0.01 m for easy mapping to the 1.15 m melt + 0.05 m freeboard.
+//    hex (0 1 2 3 4 5 6 7) (1 120 1) simpleGrading (1 1 1)
+    hex (0 1 2 3 4 5 6 7) (1 240 1) simpleGrading (1 1 1)
+);
+
+edges
+(
+);
+
+boundary
+(
+    inlet
+    {
+        type patch;
+        faces
+        (
+            (0 1 5 4)
+        );
+    }
+
+    outlet
+    {
+        type patch;
+        faces
+        (
+            (3 2 6 7)
+        );
+    }
+
+    xMin
+    {
+        type cyclic;
+        neighbourPatch xMax;
+        faces
+        (
+            (0 3 7 4)
+        );
+    }
+
+    xMax
+    {
+        type cyclic;
+        neighbourPatch xMin;
+        faces
+        (
+            (1 2 6 5)
+        );
+    }
+
+    zMin
+    {
+        type cyclic;
+        neighbourPatch zMax;
+        faces
+        (
+            (0 1 2 3)
+        );
+    }
+
+    zMax
+    {
+        type cyclic;
+        neighbourPatch zMin;
+        faces
+        (
+            (4 5 6 7)
+        );
+    }
+);
+
+mergePatchPairs
+(
+);
+
+// ************************************************************************* //

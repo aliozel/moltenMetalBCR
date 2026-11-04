@@ -1,0 +1,88 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      reactions.gas;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+reactions
+{
+    decompositionInBubble
+    {
+        type        nonEquilibriumReversibleArrhenius;
+
+        // Catalan & Rezaei (2022), Eq. (13)-(14):
+        //   R_nc = k_nf*C_CH4^n*(1 - C_H2^2/(C_CH4*Kc))
+        //
+        // Mapping used here:
+        // - forward order n = 1.0809 on CH4
+        // - reverse order 2 on H2
+        // - C_s^0 keeps stoichiometric carbon bookkeeping but removes
+        //   dependence of reverse kinetics on C_s concentration (activity ~1)
+        reaction    "CH4^1.0809 = C_s^0 + 2H2";
+
+        // Forward parameters from Catalan Table 2, converted to OpenFOAM
+        // concentration basis (kmol/m^3):
+        // A_f = 1.4676e10 * 1000^(n-1)
+        forward
+        {
+            A           2.5663016494257664e10;
+            beta        0.0;
+            Ta          34271.3670247147;
+        }
+
+        // Reverse parameters chosen to recover Catalan's Kc(T) correction:
+        // ln(K) = 13.2714 - 91204.6/(R*T)
+        // Kc = K*(P0/(R*T))/1000, P0=1e5 Pa (kmol/m^3 basis)
+        // This yields an Arrhenius-like reverse fit:
+        // k_r(T) ~ A_r*T^1*exp(-Ta_r/T)
+        reverse
+        {
+            A           3676.597613980878;
+            beta        1.0;
+            Ta          23301.97499198489;
+        }
+    }
+
+    decompositionAtSurface
+    {
+        // Custom rate type from libphaseSpecificSurfaceReactions
+        // (source: BCR/src/phaseSpecificSurfaceReactions, loaded via the
+        // libs entry in system/controlDict):
+        //
+        //   k = A*T^beta*exp(-Ta/T) * (Av/alpha_g) = ks(T) * 6/d_vs
+        //
+        // giving r = ks * (6/d_vs) * c_CH4 per m3 of gas; the species
+        // equation multiplies by alpha_g, recovering the physical rate
+        //   r = ks * c_CH4 * (6*alpha_g/d_vs)  [kmol/(m3_reactor s)]
+        // with the LOCAL Sauter mean diameter from the population balance.
+        //
+        type        irreversiblePhaseSpecificSurfaceArrhenius;
+
+        reaction    "CH4 = C_s + 2H2";
+
+        // Upham et al. (2017) catalytic surface velocity ks(T) [m/s]:
+        // ks = A*exp(-Ta/T), same constants as the Python 1D model.
+        A           7.881273e4;
+        beta        0.0;
+        Ta          25016.649848887017;
+
+        phase       gas;
+
+        // confine the catalytic reaction to the molten metal (library 2026-10-25)
+        continuousPhase     metal;
+        alphaContinuousMin  0.3;
+        alphaContinuousMax  0.7;
+    }
+}
+
+// ************************************************************************* //

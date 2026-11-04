@@ -1,0 +1,30 @@
+#!/bin/sh
+# c3D_D100_jg0p575_BITCB: D = 0.1 m, j_g = 0.000575 m/s, level BITCB, 10080 cells, 1 orifice(s)
+# Run on a Rocks compute node through runCase.sh:  qsub runCase.sh
+cd "${0%/*}" || exit 1
+. "$WM_PROJECT_DIR/bin/tools/RunFunctions"
+
+nProc=$(getNumberOfProcessors)
+
+if [ ! -d processor0 ] && [ ! -f log.foamRun ]; then
+    rm -rf 0                  # mesh first: createPatch would rewrite existing fields
+    runApplication blockMesh
+    [ -f system/snappyHexMeshDict ] && runApplication snappyHexMesh -overwrite
+    runApplication topoSet
+    runApplication createPatch -overwrite
+    runApplication checkMesh
+    cp -r 0.orig 0
+    for f in alpha.gas alpha.metal alpha.solid T.gas T.metal T.solid; do
+        cp 0/$f.orig 0/$f
+    done
+    runApplication setFields
+    runApplication decomposePar
+    mpirun -np $nProc foamRun -parallel > log.foamRun 2>&1
+else
+    foamDictionary -entry startFrom -set latestTime system/controlDict > /dev/null
+    [ -d processor0 ] || runApplication -o decomposePar -latestTime
+    mpirun -np $nProc foamRun -parallel >> log.foamRun 2>&1
+fi
+
+runApplication -o reconstructPar -newTimes
+rm -rf processor*

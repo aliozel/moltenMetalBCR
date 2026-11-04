@@ -1,0 +1,35 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+actions
+(
+    {
+        name    orifice0;
+        type    faceSet;
+        action  new;
+        source  cylinderToFace;
+        point1  (0 -0.001 0);
+        point2  (0 0.001 0);
+        radius  0.0035;
+    }
+    {
+        name    orifice0;
+        type    faceSet;
+        action  subset;
+        source  patchToFace;
+        patch   bottomWall;
+    }
+);

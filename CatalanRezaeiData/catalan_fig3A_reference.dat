@@ -1,0 +1,79 @@
+# Digitized from shared Figure 3A screenshot (Catalan-Rezaei 2022 style plot)
+# Columns: series y_m X_CH4_pct
+# Supported series:
+# - catalan1040
+# - catalan1065
+# - catalan1040_noncat
+# - upham_exp1040
+# - upham_exp1065
+
+catalan1040 0.00 0.0
+catalan1040 0.05 6.0
+catalan1040 0.10 14.0
+catalan1040 0.15 23.0
+catalan1040 0.20 32.0
+catalan1040 0.30 44.0
+catalan1040 0.35 50.0
+catalan1040 0.40 54.0
+catalan1040 0.50 62.0
+catalan1040 0.60 68.0
+catalan1040 0.70 74.0
+catalan1040 0.80 79.0
+catalan1040 0.90 83.0
+catalan1040 1.00 85.5
+catalan1040 1.15 88.0
+
+catalan1065 0.00 0.0
+catalan1065 0.05 9.0
+catalan1065 0.10 20.0
+catalan1065 0.15 31.0
+catalan1065 0.20 42.0
+catalan1065 0.30 57.0
+catalan1065 0.35 63.0
+catalan1065 0.40 68.0
+catalan1065 0.50 76.0
+catalan1065 0.60 82.0
+catalan1065 0.70 86.0
+catalan1065 0.80 89.0
+catalan1065 0.90 91.0
+catalan1065 1.00 93.0
+catalan1065 1.15 94.5
+
+catalan1040_noncat 0.00 0.0
+catalan1040_noncat 0.10 5.0
+catalan1040_noncat 0.20 8.5
+catalan1040_noncat 0.30 12.0
+catalan1040_noncat 0.40 15.0
+catalan1040_noncat 0.50 18.0
+catalan1040_noncat 0.60 21.0
+catalan1040_noncat 0.70 24.0
+catalan1040_noncat 0.80 27.0
+catalan1040_noncat 0.90 30.0
+catalan1040_noncat 1.00 33.0
+catalan1040_noncat 1.10 35.0
+catalan1040_noncat 1.20 36.0
+
+upham_exp1040 0.00 0.0
+upham_exp1040 0.02 1.5
+upham_exp1040 0.05 6.0
+upham_exp1040 0.07 11.5
+upham_exp1040 0.11 24.5
+upham_exp1040 0.14 27.5
+upham_exp1040 0.23 42.0
+upham_exp1040 0.35 58.0
+upham_exp1040 0.42 62.0
+upham_exp1040 0.50 66.0
+upham_exp1040 0.57 65.5
+upham_exp1040 0.63 69.0
+upham_exp1040 0.69 71.0
+upham_exp1040 0.76 76.0
+upham_exp1040 0.92 83.0
+upham_exp1040 1.15 86.0
+
+upham_exp1065 0.00 0.0
+upham_exp1065 0.04 11.0
+upham_exp1065 0.08 23.0
+upham_exp1065 0.21 43.0
+upham_exp1065 0.33 62.0
+upham_exp1065 0.90 91.5
+upham_exp1065 1.15 94.5

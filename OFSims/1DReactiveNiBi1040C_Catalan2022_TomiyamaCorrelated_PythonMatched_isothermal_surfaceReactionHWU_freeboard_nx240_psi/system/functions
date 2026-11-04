@@ -1,0 +1,93 @@
+cellProbe
+{
+    type            probes;
+    libs            ("libsampling.so");
+    enabled         true;
+
+    executeControl  writeTime;
+    executeInterval 1;
+    writeControl    writeTime;
+    writeInterval   1;
+
+    fields
+    (
+        p
+        p_rgh
+        alpha.gas
+        alpha.metal
+        alpha.solid
+        CH4.gas
+        Ar.gas
+        H2.gas
+        C_s.gas
+        f0.gas
+        f1.gas
+        f2.gas
+        fDefault.gas
+        d.gas
+        f0.solid
+        f1.solid
+        f2.solid
+        fDefault.solid
+        d.solid
+        e.gas
+        T.gas
+        T.metal
+        T.solid
+        U.gas
+        U.metal
+        U.solid
+    );
+
+    probeLocations
+    (
+        (0.0132934038818 0.575 0.0132934038818)
+    );
+
+    writeLocations  true;
+}
+
+axialProfiles
+{
+    type                sets;
+    libs                ("libsampling.so");
+
+    writeControl        writeTime;
+    writeInterval       1;
+
+    interpolationScheme cellPoint;
+    setFormat           raw;
+
+    fields
+    (
+        p
+        p_rgh
+        alpha.gas
+        alpha.metal
+        alpha.solid
+        CH4.gas
+        Ar.gas
+        H2.gas
+        C_s.gas
+        T.gas
+        T.metal
+        T.solid
+        d.gas
+        d.solid
+        U.gas
+    );
+
+    sets
+    (
+        axis
+        {
+            type    lineUniform;
+            axis    y;
+            start   (0.0132934038818 0.0 0.0132934038818);
+            // Sample just inside melt to avoid including the melt/freeboard
+            // interface point (which can appear as a sharp jump in alpha_g).
+            end     (0.0132934038818 1.149 0.0132934038818);
+            nPoints 116;
+        }
+    );
+}

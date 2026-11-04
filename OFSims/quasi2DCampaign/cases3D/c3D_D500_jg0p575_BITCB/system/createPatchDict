@@ -1,0 +1,211 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      createPatchDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+pointSync false;
+
+patches
+{
+    inlet0
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice0;
+    }
+    inlet1
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice1;
+    }
+    inlet2
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice2;
+    }
+    inlet3
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice3;
+    }
+    inlet4
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice4;
+    }
+    inlet5
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice5;
+    }
+    inlet6
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice6;
+    }
+    inlet7
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice7;
+    }
+    inlet8
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice8;
+    }
+    inlet9
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice9;
+    }
+    inlet10
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice10;
+    }
+    inlet11
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice11;
+    }
+    inlet12
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice12;
+    }
+    inlet13
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice13;
+    }
+    inlet14
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice14;
+    }
+    inlet15
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice15;
+    }
+    inlet16
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice16;
+    }
+    inlet17
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice17;
+    }
+    inlet18
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice18;
+    }
+}

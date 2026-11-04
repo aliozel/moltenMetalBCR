@@ -1,0 +1,131 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+actions
+(
+    {
+        name    orifice0;
+        type    faceSet;
+        action  new;
+        source  cylinderToFace;
+        point1  (0 -0.001 0);
+        point2  (0 0.001 0);
+        radius  0.0113;
+    }
+    {
+        name    orifice0;
+        type    faceSet;
+        action  subset;
+        source  patchToFace;
+        patch   bottomWall;
+    }
+    {
+        name    orifice1;
+        type    faceSet;
+        action  new;
+        source  cylinderToFace;
+        point1  (0.1 -0.001 0);
+        point2  (0.1 0.001 0);
+        radius  0.0113;
+    }
+    {
+        name    orifice1;
+        type    faceSet;
+        action  subset;
+        source  patchToFace;
+        patch   bottomWall;
+    }
+    {
+        name    orifice2;
+        type    faceSet;
+        action  new;
+        source  cylinderToFace;
+        point1  (-0.1 -0.001 0);
+        point2  (-0.1 0.001 0);
+        radius  0.0113;
+    }
+    {
+        name    orifice2;
+        type    faceSet;
+        action  subset;
+        source  patchToFace;
+        patch   bottomWall;
+    }
+    {
+        name    orifice3;
+        type    faceSet;
+        action  new;
+        source  cylinderToFace;
+        point1  (-0.05 -0.001 -0.086603);
+        point2  (-0.05 0.001 -0.086603);
+        radius  0.0113;
+    }
+    {
+        name    orifice3;
+        type    faceSet;
+        action  subset;
+        source  patchToFace;
+        patch   bottomWall;
+    }
+    {
+        name    orifice4;
+        type    faceSet;
+        action  new;
+        source  cylinderToFace;
+        point1  (0.05 -0.001 -0.086603);
+        point2  (0.05 0.001 -0.086603);
+        radius  0.0113;
+    }
+    {
+        name    orifice4;
+        type    faceSet;
+        action  subset;
+        source  patchToFace;
+        patch   bottomWall;
+    }
+    {
+        name    orifice5;
+        type    faceSet;
+        action  new;
+        source  cylinderToFace;
+        point1  (0.05 -0.001 0.086603);
+        point2  (0.05 0.001 0.086603);
+        radius  0.0113;
+    }
+    {
+        name    orifice5;
+        type    faceSet;
+        action  subset;
+        source  patchToFace;
+        patch   bottomWall;
+    }
+    {
+        name    orifice6;
+        type    faceSet;
+        action  new;
+        source  cylinderToFace;
+        point1  (-0.05 -0.001 0.086603);
+        point2  (-0.05 0.001 0.086603);
+        radius  0.0113;
+    }
+    {
+        name    orifice6;
+        type    faceSet;
+        action  subset;
+        source  patchToFace;
+        patch   bottomWall;
+    }
+);

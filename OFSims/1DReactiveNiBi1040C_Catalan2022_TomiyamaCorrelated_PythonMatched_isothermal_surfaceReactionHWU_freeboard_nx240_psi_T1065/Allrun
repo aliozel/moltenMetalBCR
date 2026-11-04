@@ -1,0 +1,32 @@
+#!/bin/sh
+cd ${0%/*} || exit 1    # Run from this directory
+
+# Source tutorial run functions
+. $WM_PROJECT_DIR/bin/tools/RunFunctions
+
+# Get application name
+application=$(getApplication)
+
+# Python-matched 1D transport benchmark with isothermal temperature constraint:
+# - same Catalan equivalent-area 1D mesh as the TomiyamaCorrelated case
+# - inlet j_g = 5.75e-4 m/s via U_g = j_g/alpha_g,in
+# - alpha_g,in = 0.0028, Y_CH4 = 0.6164, Y_Ar = 0.3836
+# - T.gas/T.metal/T.solid constrained to 1313.15 K
+# - TomiyamaCorrelated drag, catalytic surface reaction enabled
+#
+# Clean previous results to avoid mixing with old runs.
+cleanCase
+
+runApplication blockMesh
+
+cp 0/alpha.gas.orig 0/alpha.gas
+cp 0/alpha.metal.orig 0/alpha.metal
+cp 0/alpha.solid.orig 0/alpha.solid
+cp 0/T.gas.orig 0/T.gas
+cp 0/T.metal.orig 0/T.metal
+cp 0/T.solid.orig 0/T.solid
+
+runApplication setFields
+runApplication $application
+
+#------------------------------------------------------------------------------

@@ -1,0 +1,40 @@
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      f1.solid;
+}
+
+dimensions      [];
+
+internalField   uniform 1;
+
+boundaryField
+{
+    inlet
+    {
+        type        fixedValue;
+        value       uniform 1;
+    }
+    outlet
+    {
+        type        zeroGradient;
+    }
+    xMin
+    {
+        type        cyclic;
+    }
+    xMax
+    {
+        type        cyclic;
+    }
+    zMin
+    {
+        type        cyclic;
+    }
+    zMax
+    {
+        type        cyclic;
+    }
+}

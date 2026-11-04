@@ -1,0 +1,52 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      heatTransfer;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+blending
+{
+    type            linear;
+    minPartlyContinuousAlpha.gas 0;
+    minFullyContinuousAlpha.gas 1;
+    minPartlyContinuousAlpha.metal 0;
+    minFullyContinuousAlpha.metal 1;
+    minPartlyContinuousAlpha.solid none;
+    minFullyContinuousAlpha.solid none;
+}
+
+gas_dispersedIn_metal
+{
+    type            RanzMarshall;
+    residualAlpha   1e-4;
+}
+
+metal_dispersedIn_gas
+{
+    type            RanzMarshall;
+    residualAlpha   1e-4;
+}
+
+solid_dispersedIn_metal
+{
+    type            RanzMarshall;
+    residualAlpha   1e-4;
+}
+
+solid_dispersedIn_gas
+{
+    type            RanzMarshall;
+    residualAlpha   1e-4;
+}
+
+// ************************************************************************* //

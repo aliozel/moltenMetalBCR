@@ -1,0 +1,78 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      momentumTransfer;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+drag
+{
+    blending        segregated;
+
+    gas_dispersedIn_metal
+    {
+        type            IshiiZuber; 
+//        type            TomiyamaCorrelated;
+//        A               24;
+    }
+
+    metal_dispersedIn_gas
+    {
+        type            SchillerNaumann;
+    }
+
+    gas_segregatedWith_metal
+    {
+        type            segregated;
+        m               0.5;
+        n               8;
+    }
+
+    solid_dispersedIn_metal
+    {
+        type            SchillerNaumann;
+    }
+
+    solid_dispersedIn_gas
+    {
+        type            SchillerNaumann;
+    }
+}
+
+virtualMass
+{
+    gas_dispersedIn_metal
+    {
+        type            constantCoefficient;
+        Cvm             0.5;
+    }
+
+    metal_dispersedIn_gas
+    {
+        type            constantCoefficient;
+        Cvm             0.5;
+    }
+}
+
+lift
+{
+}
+
+wallLubrication
+{
+}
+
+turbulentDispersion
+{
+}
+
+// ************************************************************************* //

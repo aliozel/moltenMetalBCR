@@ -1,0 +1,49 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      setFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Default to gas headspace (freeboard) in the whole domain, then overwrite
+// the lower 1.15 m as the initial melt region.  The melt starts with the
+// same inlet gas holdup used by the reduced Python 1D diagnostic model so the
+// OpenFOAM transport solve starts close to the plug-flow benchmark.
+defaultValues
+{
+    // Keep tiny non-zero dispersed holdup for metal/solid in freeboard
+    // to avoid singular phase-energy matrices.
+    alpha.gas     0.999998;
+    alpha.metal   1e-8;
+    alpha.solid   1e-8;
+	T.gas		  1313.15;
+	T.metal		  1313.15;
+	T.solid		  1313.15;
+}
+
+zones
+{
+    meltRegion
+    {
+        type    box;
+        box     (0 0 0) (0.0265868077636 1.15 0.0265868077636);
+
+        values
+        {
+            alpha.gas   0.0028;
+            alpha.metal 0.99719999;
+            alpha.solid 1e-8;
+        }
+    }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,17 @@
+# OpenFOAM build and run artefacts
+lnInclude/
+Make/linux*/
+Make/darwin*/
+*.o
+*.so
+*.dep
+log.*
+processor*/
+postProcessing/
+dynamicCode/
+constant/polyMesh/
+# Python
+__pycache__/
+*.pyc
+# macOS
+.DS_Store

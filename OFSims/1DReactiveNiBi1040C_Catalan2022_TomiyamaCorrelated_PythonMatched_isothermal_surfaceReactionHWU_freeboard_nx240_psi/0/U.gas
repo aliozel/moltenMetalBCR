@@ -1,0 +1,46 @@
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U.gas;
+}
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0.205357142857 0);
+
+boundaryField
+{
+    inlet
+    {
+        type        fixedValue;
+        // IMPORTANT: U.gas is the PHASE velocity, not the superficial velocity.
+        // Catalan baseline uses j_g,b ~ 5.75e-4 m/s (10 sccm std, D=0.03 m equivalent area).
+        // With alpha_g,in = 0.0028, enforce U_g,in = j_g,b / alpha_g,in ~ 0.205 m/s.
+        value       uniform (0 0.205357142857 0);
+    }
+    outlet
+    {
+        // Relaxed outlet: let gas phase velocity be pressure-driven instead
+        // of enforcing a fixed phase velocity at the top boundary.
+        type        pressureInletOutletVelocity;
+        value       $internalField;
+    }
+    xMin
+    {
+        type        cyclic;
+    }
+    xMax
+    {
+        type        cyclic;
+    }
+    zMin
+    {
+        type        cyclic;
+    }
+    zMax
+    {
+        type        cyclic;
+    }
+}

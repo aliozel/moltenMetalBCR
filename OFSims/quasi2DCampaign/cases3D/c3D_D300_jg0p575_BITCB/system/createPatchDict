@@ -1,0 +1,91 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      createPatchDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+pointSync false;
+
+patches
+{
+    inlet0
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice0;
+    }
+    inlet1
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice1;
+    }
+    inlet2
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice2;
+    }
+    inlet3
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice3;
+    }
+    inlet4
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice4;
+    }
+    inlet5
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice5;
+    }
+    inlet6
+    {
+        patchInfo
+        {
+            type        patch;
+            inGroups    (inlet);
+        }
+        constructFrom set;
+        set         orifice6;
+    }
+}

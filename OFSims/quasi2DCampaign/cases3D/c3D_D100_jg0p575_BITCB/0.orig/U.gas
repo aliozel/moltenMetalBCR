@@ -1,0 +1,39 @@
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U.gas;
+}
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0.205357142857 0);
+
+boundaryField
+{
+    inlet
+    {
+        type                flowRateInletVelocity;
+        massFlowRate        1.784369e-06;   // per orifice: rho_in j_g pi R^2 / 1, rho_in = 0.39512 kg/m3
+        rho                 rho.gas;
+        rhoInlet            0.395118;
+        alpha               alpha.gas;
+        value               uniform (0 0 0);
+    }
+    outlet
+    {
+        // Relaxed outlet: let gas phase velocity be pressure-driven instead
+        // of enforcing a fixed phase velocity at the top boundary.
+        type        pressureInletOutletVelocity;
+        value       $internalField;
+    }
+    wall
+    {
+        type            noSlip;
+    }
+    bottomWall
+    {
+        type            noSlip;
+    }
+}

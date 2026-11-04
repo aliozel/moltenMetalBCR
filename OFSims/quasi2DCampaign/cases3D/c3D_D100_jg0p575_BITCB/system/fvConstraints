@@ -1,0 +1,111 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      fvConstraints;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Heat-transfer run: physical band around the operating point (1313 K).
+// Tight enough to anchor the degenerate freeboard phase energies
+// (residual alpha ~ 1e-8), wide enough not to touch the melt-zone physics.
+#includeConstraint limitTemperature(phase=gas, min=1200, max=1500)
+#includeConstraint limitTemperature(phase=metal, min=1200, max=1500)
+#includeConstraint limitTemperature(phase=solid, min=1200, max=1500)
+
+
+// Cap dispersed-phase velocity magnitudes: only ever active on the
+// residual (alpha ~ 1e-8) metal/solid in the freeboard, whose free-fall
+// terminal velocity (~20-40 m/s) otherwise throttles the Courant-limited
+// time step. Melt-zone velocities are O(0.1) m/s.
+limitUMetal
+{
+    type            limitMag;
+    cellZone        all;
+    field           U.metal;
+    max             2;
+}
+
+limitUSolid
+{
+    type            limitMag;
+    cellZone        all;
+    field           U.solid;
+    max             2;
+}
+
+
+// Freeboard + interface band (y > 1.14 m): pin the metal and solid phase
+// temperatures. These phases exist there only at residual fractions
+// (alpha ~ 1e-8) and their energy equations are degenerate: the
+// continuing homogeneous gas reaction dumps carbon (and its enthalpy)
+// into a phase with no thermal mass, which diverged to the 1500 K
+// limiter and produced singular matrices. The gas temperature remains
+// free everywhere; all melt-zone physics is unaffected.
+fixedTemperatureFreeboardMetal
+{
+    type            fixedTemperature;
+    cellZone
+    {
+        type        box;
+        box         (-0.06 1.14 -0.06) (0.06 1.45 0.06);
+    }
+    phase           metal;
+    mode            uniform;
+    temperature     constant 1313.15;
+}
+
+fixedTemperatureFreeboardSolid
+{
+    type            fixedTemperature;
+    cellZone
+    {
+        type        box;
+        box         (-0.06 1.14 -0.06) (0.06 1.45 0.06);
+    }
+    phase           solid;
+    mode            uniform;
+    temperature     constant 1313.15;
+}
+
+
+// Gas phase: thermally slaved to the melt (8 mm bubbles in liquid metal
+// equilibrate in milliseconds; h*a with metal-side conductivity ~1e4 W/m3K).
+// The freely-solved gas energy equation is near-degenerate at alpha_g ~ 0.3%
+// inside dense metal and produces spurious +/-100 K bands (verified present
+// with chemistry off); pinning gas T to the operating temperature is the
+// physically better model. Metal and solid energy remain fully free in the
+// melt zone (heated walls, interphase exchange, BIT-mixed transport).
+fixedTemperatureGas
+{
+    type            fixedTemperature;
+    cellZone        all;
+    phase           gas;
+    mode            uniform;
+    temperature     constant 1313.15;
+}
+
+
+
+// ************************************************************************* //
+
+gasSizeGroupsPositive
+{
+    type            sizeGroupsPositive;
+    field           f23.gas;
+    groups          (f10.gas f0.gas f1.gas f2.gas f3.gas f4.gas f5.gas f6.gas f7.gas f8.gas f9.gas f11.gas f12.gas f13.gas f14.gas f15.gas f16.gas f17.gas f18.gas f19.gas f20.gas f21.gas f22.gas f23.gas);
+}
+
+solidSizeGroupsPositive
+{
+    type            sizeGroupsPositive;
+    field           f8.solid;
+    groups          (f0.solid f1.solid f2.solid f3.solid f4.solid f5.solid f6.solid f7.solid f8.solid);
+}

@@ -1,0 +1,113 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      momentumTransfer;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+drag
+{
+    blending        segregated;
+
+    gas_dispersedIn_metal
+    {
+        type            IshiiZuber; 
+//        type            TomiyamaCorrelated;
+//        A               24;
+    }
+
+    metal_dispersedIn_gas
+    {
+        type            SchillerNaumann;
+    }
+
+    gas_segregatedWith_metal
+    {
+        type            segregated;
+        m               0.5;
+        n               8;
+    }
+
+    solid_dispersedIn_metal
+    {
+        type            SchillerNaumann;
+    }
+
+    solid_dispersedIn_gas
+    {
+        type            SchillerNaumann;
+    }
+}
+
+virtualMass
+{
+    gas_dispersedIn_metal
+    {
+        type            constantCoefficient;
+        Cvm             0.5;
+    }
+
+    metal_dispersedIn_gas
+    {
+        type            constantCoefficient;
+        Cvm             0.5;
+    }
+}
+
+lift
+{
+    gas_dispersedIn_metal
+    {
+        type            Tomiyama;
+        aspectRatio
+        {
+            type            Wellek;
+        }
+    }
+
+    metal_dispersedIn_gas
+    {
+        type            none;
+    }
+}
+
+wallLubrication
+{
+    gas_dispersedIn_metal
+    {
+        type            TomiyamaBounded;   // Tomiyama with y >= yMinFactor d (libwallLubricationBounded)
+        Cwd             0.1;   // column width (the model's D)
+        yMinFactor      0.5;   // the correlation holds for bubble centres >= d/2 from the wall; unbounded,
+                               // the 1/y^2 force is mesh dependent and blows up the free surface on cells < d
+    }
+
+    metal_dispersedIn_gas
+    {
+        type            none;
+    }
+}
+
+turbulentDispersion
+{
+    gas_dispersedIn_metal
+    {
+        type            Burns;
+        sigma           0.9;
+    }
+
+    metal_dispersedIn_gas
+    {
+        type            none;
+    }
+}
+
+// ************************************************************************* //
