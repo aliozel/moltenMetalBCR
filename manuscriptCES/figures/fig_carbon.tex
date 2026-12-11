@@ -1,0 +1,39 @@
+% fig_carbon.tex, read by manuscriptCES.tex through \input{figures/fig_carbon}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 2, horizontal sep=1.9cm, vertical sep=1.5cm},
+  width=0.48\linewidth, height=0.36\linewidth,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  every axis plot/.append style={line width=0.9pt},
+]
+\nextgroupplot[xmode=log, xmin=0.07, xmax=15000, ymin=0, ymax=0.2, xtick={0.1,1,10,100,1000,10000}, xticklabels={0.1,1,10,$10^2$,$10^3$,$10^4$}, xlabel={$d$ (\si{\micro m})}, ylabel={volume fraction per size group}, inlegend, legend pos=north east]
+\addplot[gray, densely dotted] table[x=d_um, y=t1] {data/carbon/c3D_BITCB_p1um_psd_melt.dat};
+\label{pgfplots:cb1}\addlegendentry{\SI{1}{s}}
+\addplot[gray] table[x=d_um, y=t2] {data/carbon/c3D_BITCB_p1um_psd_melt.dat};
+\label{pgfplots:cb2}\addlegendentry{\SI{2}{s}}
+\addplot[blue, dashed] table[x=d_um, y=t3] {data/carbon/c3D_BITCB_p1um_psd_melt.dat};
+\label{pgfplots:cb3}\addlegendentry{\SI{3}{s}}
+\addplot[red, dash dot] table[x=d_um, y=t4] {data/carbon/c3D_BITCB_p1um_psd_melt.dat};
+\label{pgfplots:cb4}\addlegendentry{\SI{4}{s}}
+\addplot[black] table[x=d_um, y=t5] {data/carbon/c3D_BITCB_p1um_psd_melt.dat};
+\label{pgfplots:cb5}\addlegendentry{\SI{5}{s}}
+\nextgroupplot[xmode=log, xmin=0.07, xmax=15000, ymin=0, ymax=0.2, xtick={0.1,1,10,100,1000,10000}, xticklabels={0.1,1,10,$10^2$,$10^3$,$10^4$}, xlabel={$d$ (\si{\micro m})}, inlegend, legend pos=north east]
+\addplot[blue, dashed] table[x=d_um, y=t5] {data/carbon/c3D_BITCB_p0p1um_psd_melt.dat};
+\label{pgfplots:cbp01}\addlegendentry{$d_p = \SI{0.1}{\micro m}$}
+\addplot[black] table[x=d_um, y=t5] {data/carbon/c3D_BITCB_p1um_psd_melt.dat};
+\label{pgfplots:cbp1}\addlegendentry{$d_p = \SI{1}{\micro m}$}
+\addplot[red, dash dot] table[x=d_um, y=t5] {data/carbon/c3D_BITCB_p10um_psd_melt.dat};
+\label{pgfplots:cbp10}\addlegendentry{$d_p = \SI{10}{\micro m}$}
+\nextgroupplot[xmode=log, xmin=0.07, xmax=15000, ymin=0, ymax=0.2, xtick={0.1,1,10,100,1000,10000}, xticklabels={0.1,1,10,$10^2$,$10^3$,$10^4$}, xlabel={$d$ (\si{\micro m})}, ylabel={volume fraction per size group}, inlegend, legend pos=north east]
+\addplot[blue, dashed] table[x=d_um, y=t5] {data/carbon/c3D_lam_p1um_psd_melt.dat};
+\label{pgfplots:cblam}\addlegendentry{laminar}
+\addplot[red, dash dot] table[x=d_um, y=t5] {data/carbon/c3D_BIT_p1um_psd_melt.dat};
+\label{pgfplots:cbbit}\addlegendentry{BIT}
+\addplot[black] table[x=d_um, y=t5] {data/carbon/c3D_BITCB_p1um_psd_melt.dat};
+\label{pgfplots:cbcb}\addlegendentry{BIT + C/B}
+\nextgroupplot[xlabel={time after the restart (s)}, ylabel={$10^4\,\alpha_s$ below $z = \SI{1.10}{m}$}, xmin=0, xmax=5, ymin=0, ymax=1.3]
+\addplot[blue, dashed] table[x=t_s, y expr=1e4*\thisrow{alpha_s}] {data/carbon/c3D_lam_p1um_melt_ts.dat};
+\addplot[red, dash dot] table[x=t_s, y expr=1e4*\thisrow{alpha_s}] {data/carbon/c3D_BIT_p1um_melt_ts.dat};
+\addplot[black] table[x=t_s, y expr=1e4*\thisrow{alpha_s}] {data/carbon/c3D_BITCB_p1um_melt_ts.dat};
+\end{groupplot}
+\end{tikzpicture}%

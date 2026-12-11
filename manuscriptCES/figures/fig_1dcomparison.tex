@@ -1,0 +1,41 @@
+% fig_1dcomparison.tex, read by manuscriptCES.tex through \input{figures/fig_1dcomparison}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 3, horizontal sep=1.9cm, vertical sep=1.4cm, xlabels at=edge bottom},
+  width=0.48\linewidth, height=0.36\linewidth,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  xmin=0, xmax=1.2, xlabel={$z$ (m)},
+  every axis plot/.append style={line width=0.9pt},
+]
+\nextgroupplot[ylabel={$X_{\mathrm{CH_4}}$ (\%)}, ymin=0, ymax=150, ytick={0,20,...,100},
+  inlegend, legend pos=north west]
+\addplot[black] table[x=z, y=conv_pct] {data/model1d_profiles.dat};
+\label{pgfplots:rom}\addlegendentry{Reduced-order model, \SI{1040}{\celsius}}
+\addplot[gray, densely dashed] table[x=z, y=conv_pct] {data/model1d_profiles_1065.dat};
+\label{pgfplots:rom1065}\addlegendentry{Reduced-order model, \SI{1065}{\celsius}}
+\addplot[red, only marks, mark=*, mark size=1.5pt] table[x=z, y=X_pct] {data/upham2017_conv1040.dat};
+\label{pgfplots:up1040}\addlegendentry{\citet{Upham2017}, \SI{1040}{\celsius}}
+\addplot[red, only marks, mark=square*, mark size=1.5pt] table[x=z, y=X_pct] {data/upham2017_conv1065.dat};
+\label{pgfplots:up1065}\addlegendentry{\citet{Upham2017}, \SI{1065}{\celsius}}
+\addplot[blue, dashed, forget plot] table[x=z, y=X_pct] {data/catalan2022_conv1040.dat};
+\addplot[blue, dash dot, forget plot] table[x=z, y=X_pct] {data/catalan2022_conv1040_noncat.dat};
+\nextgroupplot[ylabel={$j_g$ (mm\,s$^{-1}$)}, ymin=0, inlegend, legend pos=south east]
+\addplot[black, forget plot] table[x=z, y=jg_mms] {data/model1d_profiles.dat};
+\addplot[blue, dashed] table[x=z, y=jg_mms] {data/catalan2022_jg.dat};
+\label{pgfplots:cat}\addlegendentry{\citet{Catalan2022}, \SI{1040}{\celsius}}
+\addlegendimage{blue, dash dot}
+\label{pgfplots:catnc}\addlegendentry{\citet{Catalan2022}, non-catalytic}
+\nextgroupplot[ylabel={$p$ (kPa)}]
+\addplot[black] table[x=z, y=p_kPa] {data/model1d_profiles.dat};
+\addplot[blue, dashed] table[x=z, y=p_kPa] {data/catalan2022_p.dat};
+\nextgroupplot[ylabel={$\alpha_g$ (--)}, ymin=0]
+\addplot[black] table[x=z, y=alpha] {data/model1d_profiles.dat};
+\addplot[blue, dashed] table[x=z, y=alpha] {data/catalan2022_alpha.dat};
+\nextgroupplot[ylabel={$d$ (mm)}, ymin=6.5, ymax=8.5]
+\addplot[black] table[x=z, y=dvs_mm] {data/model1d_profiles.dat};
+\addplot[blue, dashed] table[x=z, y=dvs_mm] {data/catalan2022_dvs.dat};
+\nextgroupplot[ylabel={$a$ (m$^{-1}$)}, ymin=0]
+\addplot[black] table[x=z, y=a_1m] {data/model1d_profiles.dat};
+\addplot[blue, dashed] table[x=z, y=a_1m] {data/catalan2022_a.dat};
+\end{groupplot}
+\end{tikzpicture}%

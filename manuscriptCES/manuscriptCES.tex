@@ -1,0 +1,1020 @@
+\documentclass[authoryear,preprint,review,11pt]{elsarticle}
+\usepackage[a4paper,margin=2cm]{geometry}
+
+\usepackage{graphicx}
+\usepackage[per-mode=repeated-symbol]{siunitx}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage[version=4]{mhchem}
+\usepackage{lineno}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc,arrows.meta,positioning,shapes.geometric}
+
+
+% legends: shared legend below a group of panels (legend to name) or a compact legend inside one axis;
+% the line/marker symbols of the captions are produced by \ref{pgfplots:...} from the same plot styles
+\pgfplotsset{
+  sharedlegend/.style={legend cell align=left,
+    legend style={font=\footnotesize, draw=none, legend columns=#1,
+                  /tikz/every even column/.append style={column sep=10pt}}},
+  inlegend/.style={legend cell align=left,
+    legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.85, text opacity=1, row sep=0pt,
+                  inner sep=1pt, nodes={inner sep=0.8pt}}},
+}
+\newcommand{\grouplegend}[3]{\path (group #1.outer south) -- node[below=2pt] {\pgfplotslegendfromname{#3}} (group #2.outer south);}
+
+% hyperlinks (citations, cross-references, URLs) in black, without boxes; loaded last
+\usepackage[colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black, breaklinks=true]{hyperref}
+% elsarticle resets the link colours to blue at \begin{document}; set them to black after that
+\AtBeginDocument{\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black, anchorcolor=black, filecolor=black, menucolor=black, runcolor=black}}
+\usepackage{xurl}   % lets long URLs and DOIs break anywhere
+
+% float placement: tall figures go to the top of a page with text below them instead of alone
+% on a float page (LaTeX's defaults make a float page for any figure taller than half a page)
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.85}
+
+\journal{Chemical Engineering Science}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Development of Three-Phase Eulerian Modelling for Methane Decomposition in Molten-Metal Bubble Column Reactors}
+
+\author[UFS]{Rogerio Luz Pagano}
+\author[HWU]{Humphrey Yiu}
+\author[HWU]{Ali Ozel\corref{cor1}}
+\cortext[cor1]{Corresponding author.}
+\ead{a.ozel@hw.ac.uk}
+
+\affiliation[UFS]{organization={Chemical Engineering Program, Federal University of Sergipe},
+            city={S\~ao Crist\'ov\~ao},
+            postcode={49000-100},
+            state={Sergipe},
+            country={Brazil}}
+
+\affiliation[HWU]{organization={School of Engineering and Physical Sciences, Heriot-Watt University},
+            city={Edinburgh},
+            postcode={EH14 4AS},
+            country={UK}}
+
+\begin{graphicalabstract}
+\centering
+\input{figures/graphical_abstract}%
+\end{graphicalabstract}
+
+\begin{highlights}
+\item Three-phase Eulerian model of catalytic methane decomposition in a molten Ni--Bi alloy
+\item Surface reaction model verified against a reduced-order model and experiments
+\item Conversion is controlled by the bubble surface-to-volume ratio
+\item 3D simulations resolve bubble-induced turbulence, coalescence and breakup
+\item Coalescence and breakup set the interfacial area in larger columns
+\end{highlights}
+
+\begin{abstract}
+Methane decomposition in molten-metal bubble columns produces hydrogen and solid carbon without direct \ce{CO2} emissions. The catalytic reaction at the gas--molten-metal interface dominates the conversion, so scale-up depends on the bubble size and interfacial area in larger columns. We present a three-phase Eulerian model of methane decomposition in molten \ce{Ni_{0.27}Bi_{0.73}} that couples homogeneous and interfacial-area-dependent catalytic kinetics with population balances for bubbles and carbon particles, bubble-induced turbulence, and bubble coalescence and breakup. A one-dimensional reduced-order model with the same kinetics reproduces the measured outlet conversions at 1040 and \SI{1065}{\celsius} and shows that the conversion is controlled by the bubble surface-to-volume ratio, increasing as the injected bubbles become smaller. Three-dimensional simulations of the laboratory column also show very good agreement with the measured conversions, which validates the Eulerian model. In larger columns (0.10--\SI{0.50}{m} diameter), simulations with coalescence and breakup closures show that slip-induced breakup limits the bubble size and substantially increases the interfacial area and the conversion at the laboratory gas velocity. At a twenty-fold higher gas velocity, wake-entrainment coalescence largely offsets this gain, so the net effect is set by the balance between breakup and coalescence. At fixed orifice pitch the conversion increases with the column diameter because wider columns hold more gas, while the computed bubble size is independent of the column diameter, unlike the prediction of the empirical bubble-size correlation commonly used in reduced-order models. Reduced-order models, which are suited to rapid design studies, therefore need a bubble-size closure that accounts for breakup and, at elevated gas volume fraction, coalescence.
+\end{abstract}
+
+\begin{keyword}
+Methane decomposition \sep Molten metal \sep Bubble column \sep Euler--Euler \sep Population balance \sep Bubble-induced turbulence
+\end{keyword}
+
+\end{frontmatter}
+
+%% \linenumbers
+
+\section*{Nomenclature}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ll@{\hspace{6mm}}ll@{}}
+\multicolumn{2}{@{}l}{\textit{Latin symbols}} & \multicolumn{2}{l}{\textit{Greek symbols}} \\
+$a$ & interfacial area per unit volume (\si{m^{-1}}) & $\alpha_i$ & volume fraction of phase $i$ (--) \\
+$A$, $\beta$, $T_a$ & Arrhenius parameters, Eqs.~\eqref{eq:karr}, \eqref{eq:rsurface} & $\varepsilon$ & turbulent dissipation rate (\si{m^2.s^{-3}}) \\
+$C_i$ & molar concentration (\si{kmol.m^{-3}}) & $\eta$ & Kolmogorov length scale (m) \\
+$C_D$ & drag coefficient (--) & $\mu$, $\nu$ & dynamic, kinematic viscosity \\
+$d_b$ & bubble diameter, 1D model (m) & $\rho_i$ & density of phase $i$ (\si{kg.m^{-3}}) \\
+$d_{32}$ & Sauter mean diameter (m) & $\sigma$ & surface tension (\si{N.m^{-1}}) \\
+$D$ & column diameter (m) & $\tau_B$ & bubble time scale (s) \\
+$Eo$ & E\"otv\"os number (--) & $\omega$ & specific dissipation rate (\si{s^{-1}}) \\
+$f_k$ & volume fraction of size group $k$ (--) & & \\
+$H$ & molten-metal height (m) & \multicolumn{2}{l}{\textit{Subscripts}} \\
+$j_g$ & superficial gas velocity (\si{m.s^{-1}}) & $g$, $l$, $s$ & gas, liquid metal, solid carbon \\
+$J_i$ & molar flux of species $i$ (\si{kmol.m^{-2}.s^{-1}}) & $d$, $c$ & dispersed, continuous phase \\
+$k$ & turbulent kinetic energy (\si{m^2.s^{-2}}) & $f$, $r$, $s$ & forward, reverse, surface \\
+$K$, $K_C$ & equilibrium constant (--), (\si{kmol.m^{-3}}) & $\sigma_{TD}$ & turbulent dispersion Prandtl number (--) \\
+$K_{dc}$ & drag coefficient per volume (\si{kg.m^{-3}.s^{-1}}) & $\psi$ & presence factor of the molten metal (--) \\
+$C_{vm}$, $C_L$, $C_{WL}$ & virtual mass, lift, wall coefficients & & \\
+$\mathbf{F}_{ij}$, $\mathbf{M}_i$ & interfacial force, momentum transfer (\si{N.m^{-3}}) & & \\
+$\mathbf{n}_w$, $y_w$ & wall normal (--), wall distance (m) & $\beta_{ij}$ & coalescence kernel (\si{m^3.s^{-1}}) \\
+$u_{T,i}$ & terminal velocity of group $i$ (\si{m.s^{-1}}) & $\lambda_{ij}$ & coalescence efficiency (--) \\
+$g_{ij}$ & breakup rate per daughter volume (\si{m^{-3}.s^{-1}}) & $\dot\gamma$ & strain rate of the metal (\si{s^{-1}}) \\
+$n_k$, $v_k$ & group number concentration, volume & & \\
+$w_i(v)$ & pivot weight (--) & & \\
+$C_{\text{pack}}$, $C_{\text{eff}}$, $B_{\text{fric}}$ & coalescence, breakup coefficients & $\tau$ & stress (Pa) \\
+$p$ & pressure (Pa) & \multicolumn{2}{l}{\textit{Abbreviations}} \\
+$r_{\mathrm{bulk}}$ & bulk rate per gas volume (\si{kmol.m^{-3}.s^{-1}}) & BIT & bubble-induced turbulence \\
+$r_{\mathrm{surface}}$ & surface rate per volume (\si{kmol.m^{-3}.s^{-1}}) & C/B & coalescence and breakup \\
+$R_{\mathrm{CH_4}}$ & methane consumption rate per volume & & \\
+$Re$ & bubble Reynolds number (--) & & \\
+$T$ & temperature (K) & & \\
+$\mathbf{u}_i$ & velocity of phase $i$ (\si{m.s^{-1}}) & & \\
+$X_{\mathrm{CH_4}}$ & methane conversion (--) & & \\
+$u_s$ & bubble slip velocity (\si{m.s^{-1}}) & & \\
+$\mathcal{D}_g$ & gas diffusivity (\si{m^2.s^{-1}}) & & \\
+$Da$ & Damk\"ohler numbers, Table~\ref{tab:dimless} & & \\
+$Mo$, $We_b$, $Pr$ & Morton, Weber, Prandtl numbers (--) & & \\
+$N_{Bo}$, $N_{Ga}$ & column Bond, Galilei numbers (--) & & \\
+$N_{Fr}$, $N_c$ & column Froude, circulation numbers & & \\
+$Re_m$, $\mu_m$ & mixture Reynolds number, viscosity & & \\
+$\mu^*$, $E_\alpha$, $f$ & swarm functions of the drag, \ref{app:drag} & & \\
+\end{tabular}
+\normalsize
+
+\clearpage
+
+\section{Introduction}
+\label{sec1}
+
+Most of the hydrogen produced today comes from steam methane reforming (SMR) \citep{Muradov1993, Abanades&Rubbia2012, Schneider2020, SanchezBastardo2021, IEA2024}. It operates at temperatures of 650--\SI{1000}{\celsius} and pressures of 5--\SI{40}{atm} and emits approximately 9--12 tonnes of carbon dioxide per tonne of hydrogen produced \citep{Machhammer2016, Bossel2006}. Alternative routes that produce hydrogen economically with minimal or zero emissions are therefore required \citep{Noh2021}.
+
+Thermal decomposition of methane offers an intermediate route between conventional fossil-fuel processes and renewable production. This endothermic reaction proceeds at an appreciable rate above about \SI{700}{\celsius} in the presence of a catalyst and above about \SI{1000}{\celsius} without one, and it converts methane directly into hydrogen and solid carbon \citep{Plevan&Geibler&Abanades&Mehravaran2015, Parkinson2018}. The carbon leaves the gas stream as a solid product through
+\begin{equation}
+\ce{CH4(g) -> 2H2(g) + C(s)},
+\label{eq:reaction}
+\end{equation}
+with an enthalpy of reaction of \SI{74.9}{kJ.mol^{-1}} at \SI{25}{\celsius} and \SI{92.0}{kJ.mol^{-1}} at \SI{1313}{K} \citep{Chase1998}. The equilibrium favours the products above about \SI{550}{\celsius}. Because no \ce{CO2} is formed, the route produces hydrogen free of \ce{CO2} emissions, and its solid by-product can be separated and potentially valorised. It can therefore support the progressive decarbonisation of hydrogen production until fully renewable technologies become more accessible \citep{Noh2021}.
+
+The principal challenge of thermal methane decomposition lies in the continuous and efficient operation of the reactor. In conventional reactors, carbon deposits on the walls, obstructs the reactor and deactivates solid catalysts \citep{Jin2013, Nagaoka2001, Reshetenko2003}. Bubble columns of molten metal largely avoid these problems. They provide substantially better heat and mass transfer and limit the accumulation of carbon \citep{Geibler&Abanades2016, Plevan&Geibler&Abanades&Mehravaran2015}. The molten metal is not deactivated by carbon deposition, and the carbon, being lighter than the metal, rises to the surface, from which it can be separated. Alloying catalytically active metals of high melting point, such as nickel or platinum, with metals of lower melting point, such as tin, bismuth or indium, yields catalysts that remain liquid at the temperatures required for the decomposition \citep{Palmer2019, Upham2017}.
+
+Methane decomposition in molten-media bubble columns has been demonstrated experimentally at the laboratory scale. \citet{Plevan&Geibler&Abanades&Mehravaran2015} and \citet{Geibler&Abanades2016} cracked methane in columns of liquid tin, the latter reaching a hydrogen yield of 78\% at \SI{1175}{\celsius} with a packed bed. \citet{Upham2017} obtained a methane conversion of 95\% at \SI{1065}{\celsius} in a \SI{1.1}{m} deep column of molten \ce{Ni_{0.27}Bi_{0.73}}, and \citet{Zaghloul2021,Zaghloul2023} quantified the catalytic enhancement obtained by alloying tin with nickel and copper. Related studies have examined molten salts \citep{Parkinson2021}, molten gallium \citep{LealPerez2021}, multi-stage columns with zirconia beads \citep{Noh2021} and solar-driven operation \citep{msheik2024solar}. X-ray visualisations of argon bubbles in a liquid gallium alloy have further shown that bubbles in liquid metals coalesce and break up readily \citep{Keplinger2018, Keplinger2019}.
+
+These experiments establish the feasibility of the route but provide little insight into the processes inside the column. Because the molten metal is opaque and hot, the gas volume fraction, the bubble size and the motion of the metal cannot be observed, and the measured conversion is an integral over the whole column. Yet it is the local hydrodynamics, the liquid properties (surface tension, density and viscosity) and the presence of solid carbon that govern the transport, coalescence and breakup of the bubbles, and hence the interfacial area available to the catalytic reaction. Moreover, the experimental columns are narrow, a few centimetres in diameter. Their conversions cannot be transferred directly to wider columns, in which the bubbles rise in plumes and drive a circulation of the metal that a narrow tube suppresses. How the interfacial area, and with it the conversion, varies with column size and gas throughput has not been established, and commissioning such reactors by trial and error is time-consuming and expensive. Mathematical and computational modelling can therefore support the interpretation of the measurements, the design of larger reactors and the optimisation of existing ones.
+
+Modelling studies range from reduced-order reactor models to higher resolution simulations of the bubble dynamics. One-dimensional models describe the axial evolution of the gas composition, pressure and gas volume fraction together with homogeneous and catalytic kinetics. \citet{Farmer2019} developed a plug-flow model of a membrane bubble column. \citet{Catalan2020,Catalan2022} formulated non-catalytic and catalytic kinetics, closed their model with an empirical bubble-size correlation and applied it to industrial-scale optimisation, and \citet{Park2023} and \citet{LeB2023} extended such models to include bubble dynamics, heat transfer and axial dispersion. At the bubble scale, \citet{Mehrabian2023} resolved the coupled transport and reaction around single bubbles in a molten catalyst. Volume-of-fluid simulations have characterised bubble formation and rise in molten tin, iron and aluminium \citep{Ngo2023, Okajima2024}, the effect of electromagnetic fields \citep{Bui2024} and, in two dimensions, the coupling between the bubble dynamics and the decomposition reaction \citep{LeD2025}. Whole columns have been simulated with Eulerian models, in which the phases are modelled as interpenetrating continua. \citet{Angikath2022} coupled a population balance with coalescence and breakup closures to non-reactive simulations of a \ce{Ni_{0.27}Bi_{0.73}} column and computed the decomposition in a subsequent kinetic step. To the authors' knowledge, simulations of reactive molten-metal columns that solve the catalytic surface reaction, the bubble population balance, the turbulence of the molten metal and the coalescence and breakup of the bubbles simultaneously have not been reported.
+
+In this work, we first develop a one-dimensional reduced-order model with the kinetics compiled by \citet{Catalan2022}, whose surface rate constant was measured by \citet{Upham2017}, and compare its predictions with the conversions measured in the same study in a molten \ce{Ni_{0.27}Bi_{0.73}} column. We then develop a three-phase (gas, molten metal and solid carbon) Eulerian model that combines an interfacial-area-dependent catalytic surface reaction, population balances for the bubbles and the carbon particles, bubble-induced turbulence, and bubble coalescence and breakup. This model is applied to the laboratory column and to pilot-scale columns at two gas velocities. Together, the two models address the following questions.
+\begin{itemize}
+\item How does the surface-to-volume ratio of the injected bubbles control the conversion in a laboratory column?
+\item Does the three-phase Eulerian model reproduce the measured conversion of the laboratory column?
+\item How do bubble-induced turbulence, coalescence and breakup change the bubble size, the interfacial area and the conversion as the column diameter and the gas throughput increase, and what are the implications for reduced-order models used in reactor design?
+\end{itemize}
+
+Beyond these questions, a validated three-phase model provides a basis for the design of such reactors. Its time-averaged fields give access to quantities that are difficult to measure in a molten metal, such as the heat demand and its spatial distribution, the wall heat flux, the temperature field and the production and size of the carbon. These quantities determine the trade-offs of scale-up between column diameter, gas throughput, heat supply and carbon handling. As a first step in this direction, we also report the heat supply and the carbon particle size of the simulated columns.
+
+The paper is organised as follows. Section~\ref{sec:model} presents the reaction kinetics, the reduced-order model, and the transport equations and closures of the three-phase Eulerian model. Section~\ref{sec:config} describes the laboratory experiment and the one- and three-dimensional configurations, including the evaluation of the conversion and the resolution of the three-dimensional simulations. Section~\ref{sec:results} reports the results. It begins with the reduced-order model and its sensitivities and the validation against the laboratory column, and then examines the effects of column diameter, gas velocity and modelling level, the roles of the individual mechanisms, the heat supply and the carbon particle size. Section~\ref{sec:conclusions} summarises the conclusions and the limitations of the study.
+
+\section{Mathematical and computational modelling}
+\label{sec:model}
+
+\subsection{Reaction kinetics}
+\label{sec:kinetics}
+
+Methane decomposition in molten-media bubble columns proceeds through two parallel pathways, a homogeneous (non-catalytic) reaction in the gas inside the bubbles and a heterogeneous catalytic reaction at the gas--liquid interface. Kinetic studies in molten metals \citep{Zaghloul2021,Zaghloul2023} and molten salts \citep{Parkinson2021} report reaction orders close to unity with respect to methane for both pathways, with the overall rate obtained as the sum of the gas-phase contribution, weighted by the gas volume fraction, and the surface contribution, proportional to the interfacial area. \citet{Catalan2020,Catalan2022} formulated both pathways so that the net rates vanish at chemical equilibrium, using the dimensionless equilibrium constant
+\begin{equation}
+K = \exp\left(13.2714 - \frac{91204.6}{R T}\right),
+\label{eq:K}
+\end{equation}
+based on the standard pressure $P^\circ = \SI{e5}{Pa}$ ($R$ in \si{J.mol^{-1}.K^{-1}}), and the concentration-based constant $K_C = K P^\circ/(RT)$. At \SI{1313.15}{K}, $K = 137$ and $K_C = \SI{1.25}{kmol.m^{-3}}$.
+
+The net homogeneous rate of methane decomposition per unit volume of gas is written in an explicit forward--reverse Arrhenius form,
+\begin{equation}
+r_{\text{bulk}} = k_f\, C_{\mathrm{CH_4}}^{\,n} - k_r\, C_{\mathrm{H_2}}^{2},
+\label{eq:rbulk}
+\end{equation}
+with
+\begin{align}
+k_f &= A_f\, T^{\beta_f} \exp\left(-\frac{T_{a,f}}{T}\right), \label{eq:karr}\\
+k_r &= A_r\, T^{\beta_r} \exp\left(-\frac{T_{a,r}}{T}\right), \label{eq:kr}
+\end{align}
+where $n$ is the methane reaction order and $T_a = E_A/R$ an activation temperature. The reverse constant is $k_r = k_f/K_C$, so that the activation temperatures satisfy $T_{a,r} = T_{a,f} - 91204.6/R$, the exponent $\beta_r = 1$ reproduces the factor $1/T$ of $K_C$, and the values of Table~\ref{tab:kinetics} give $k_f/k_r = K_C$ at the operating temperature. For $n = 1$, Eq.~\eqref{eq:rbulk} is identical to the form of \citet{Catalan2022}, $k_f C_{\mathrm{CH_4}}^n [1 - C_{\mathrm{H_2}}^2/(C_{\mathrm{CH_4}} K_C)]$. For $n = 1.0809$ the two forms differ by the factor $C_{\mathrm{CH_4}}^{n-1}$ in the reverse term. Because the gas remains far from equilibrium in the reactive zone ($C_{\mathrm{H_2}}^2/(C_{\mathrm{CH_4}} K_C) < 0.08$ at \SI{1040}{\celsius}), the net homogeneous rates of the two forms differ by less than 5\%.
+
+The catalytic reaction at the gas--liquid interface is modelled as an irreversible first-order surface reaction,
+\begin{equation}
+r_{\text{surface}} = a\, k_s\, C_{\mathrm{CH_4}},
+\label{eq:rsurface}
+\end{equation}
+with the surface rate constant
+\begin{equation}
+k_s = A_s\, T^{\beta_s} \exp\left(-\frac{T_{a,s}}{T}\right),
+\label{eq:ks}
+\end{equation}
+where $k_s$ has units of a reaction velocity (\si{m.s^{-1}}) and $a$ is the gas--liquid interfacial area per unit volume. The reverse factor of \citet{Catalan2022}, $1 - C_{\mathrm{H_2}}^2/(C_{\mathrm{CH_4}} K_C)$, is omitted for this study. For spherical bubbles of Sauter mean diameter $d_{32}$ (or $d_b$ in the reduced-order model),
+\begin{equation}
+a = \frac{6 \alpha_g}{d_{32}},
+\label{eq:area}
+\end{equation}
+where $\alpha_g$ is the gas volume fraction. The total methane consumption rate per unit volume is
+\begin{equation}
+R_{\mathrm{CH_4}} = \alpha_g\, r_{\text{bulk}} + r_{\text{surface}},
+\label{eq:Rtotal}
+\end{equation}
+where $\alpha_g$ converts the homogeneous rate per gas volume into a rate per mixture volume. The kinetic parameters are listed in Table~\ref{tab:kinetics}. The surface rate constant is that measured by \citet{Upham2017} for \ce{Ni_{0.27}Bi_{0.73}} in a differential bubble column of known gas--liquid area, where the reaction was found to be first order in methane, and it was adopted unchanged by \citet{Catalan2022}, with the homogeneous kinetics from their non-catalytic model \citep{Catalan2020}. Neither set is refitted in the present work. The catalyst lowers the activation energy from \SI{285}{kJ.mol^{-1}} for the homogeneous reaction to \SI{208}{kJ.mol^{-1}} at the surface. At \SI{1040}{\celsius} the surface rate constant per unit bubble volume, $6 k_s/d_b = \SI{0.31}{s^{-1}}$ for $d_b = \SI{8.09}{mm}$, is 3.7 times the homogeneous constant $k_f C_{\mathrm{CH_4}}^{n-1} = \SI{0.085}{s^{-1}}$, and 3.2 times at \SI{1065}{\celsius}. Because $k_s$ was measured independently of the column hydrodynamics, the conversion predicted for a column depends on the interfacial area that the hydrodynamic model provides, and conversion data test the product $k_s a$. The sensitivity of the conversion to this product is quantified in Section~\ref{sec:1dresults}.
+
+\begin{table}[htbp]
+\centering
+\caption{Kinetic parameters of the bulk and surface reactions, Eqs.~\eqref{eq:rbulk}--\eqref{eq:rsurface}. Surface parameters measured by \citet{Upham2017}, bulk parameters from \citet{Catalan2020}, both as compiled by \citet{Catalan2022}. Concentrations in \si{kmol.m^{-3}}, time in s.}
+\label{tab:kinetics}
+\begin{tabular}{lll}
+\toprule
+Parameter & Symbol & Value \\
+\midrule
+Forward pre-exponential factor & $A_f$ & $2.566\times10^{10}$ \\
+Forward temperature exponent & $\beta_f$ & 0 \\
+Forward activation temperature & $T_{a,f}$ & \SI{34271}{K} \\
+Reverse pre-exponential factor & $A_r$ & $3.677\times10^{3}$ \\
+Reverse temperature exponent & $\beta_r$ & 1 \\
+Reverse activation temperature & $T_{a,r}$ & \SI{23302}{K} \\
+Methane reaction order & $n$ & 1.0809 \\
+Surface pre-exponential factor & $A_s$ & \SI{7.881e4}{m.s^{-1}} \\
+Surface temperature exponent & $\beta_s$ & 0 \\
+Surface activation temperature & $T_{a,s}$ & \SI{25017}{K} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{One-dimensional reduced-order model}
+\label{sec:1dmodel}
+
+The bubble column is treated as an isothermal vertical plug-flow reactor. The solved variables are the molar fluxes per unit cross-sectional area $J_i$ (\si{kmol.m^{-2}.s^{-1}}) of \ce{CH4}, \ce{H2} and Ar, which satisfy
+\begin{align}
+\frac{dJ_{\mathrm{CH_4}}}{dz} &= -R_{\mathrm{CH_4}}, \label{eq:1dbalances}\\
+\frac{dJ_{\mathrm{H_2}}}{dz} &= 2 R_{\mathrm{CH_4}}, \label{eq:1dbalancesH2}\\
+\frac{dJ_{\mathrm{Ar}}}{dz} &= 0, \label{eq:1dbalancesAr}
+\end{align}
+with $R_{\mathrm{CH_4}}$ from Eq.~\eqref{eq:Rtotal}. The pressure is hydrostatic, $p(z) = p_{\text{top}} + \rho_l g (H - z)$, the gas is ideal, $C_T = p/(RT)$, and the species concentrations and the superficial gas velocity follow from $C_i = C_T J_i/J_T$ and $j_g = J_T/C_T$, with $J_T = \sum_i J_i$. Both the decomposition, which produces two moles of hydrogen per mole of methane, and the hydrostatic decompression increase $j_g$ along the height. The methane conversion is $X_{\mathrm{CH_4}}(z) = 1 - J_{\mathrm{CH_4}}(z)/J_{\mathrm{CH_4}}(0)$.
+
+The gas volume fraction is not transported but reconstructed at each height from the terminal slip velocity $u_s$ of bubbles of diameter $d_b$,
+\begin{equation}
+K_i(u_s, \alpha_g)\, u_s = (\rho_l - \rho_g)\, g,
+\label{eq:slip}
+\end{equation}
+with the gas volume fraction
+\begin{equation}
+\alpha_g = \frac{j_g}{u_s}
+\label{eq:alphaslip}
+\end{equation}
+and the drag coefficient per unit volume
+\begin{equation}
+K_i = \frac{3}{4} \frac{C_D Re\, \rho_l \nu_l}{d_b^2},
+\label{eq:Ki}
+\end{equation}
+where $Re = u_s d_b/\nu_l$ and $Eo = g(\rho_l - \rho_g) d_b^2/\sigma$. The nonlinear balance is solved by bisection, and the axial integration uses the fourth-order Runge--Kutta method. We tested three different drag closures, those of \citet{Tomiyama1998}, \citet{SchillerNaumann1933} and \citet{IshiiZuber1979}, which are given in \ref{app:drag}.
+
+\subsection{Transport equations of the three-phase Eulerian model}
+\label{sec:3dmodel}
+
+The gas, the liquid metal and the solid carbon are treated as interpenetrating continua. The mass balance of phase $i$ ($i = g$, $l$, $s$) is
+\begin{equation}
+\frac{\partial (\alpha_i \rho_i)}{\partial t} + \nabla \cdot (\alpha_i \rho_i \mathbf{u}_i) = \Gamma_i,
+\label{eq:mass}
+\end{equation}
+with the phase fractions summing to unity,
+\begin{equation}
+\alpha_g + \alpha_l + \alpha_s = 1,
+\label{eq:sumalpha}
+\end{equation}
+and the momentum balance is
+\begin{equation}
+\frac{\partial (\alpha_i \rho_i \mathbf{u}_i)}{\partial t}
++ \nabla \cdot (\alpha_i \rho_i \mathbf{u}_i \mathbf{u}_i)
+= - \alpha_i \nabla p
++ \nabla \cdot (\alpha_i \boldsymbol{\tau}_i)
++ \alpha_i \rho_i \mathbf{g}
++ \mathbf{M}_i + \Gamma_i \mathbf{u}_{i}^{*},
+\label{eq:momentum}
+\end{equation}
+where $\Gamma_i$ (\si{kg.m^{-3}.s^{-1}}, per unit mixture volume) is the interphase mass transfer due to the carbon deposition (the gas loses the mass of the carbon produced, $\Gamma_g = -\Gamma_s$, and $\Gamma_l = 0$), $\mathbf{u}_i^*$ the velocity of the transferred mass, $p$ the shared pressure, and $\mathbf{M}_i$ the interfacial momentum transfer, the sum of the drag, virtual mass, lift, wall lubrication and turbulent dispersion forces exerted on phase $i$ by the other phases (Section~\ref{sec:forces}), with $\sum_i \mathbf{M}_i = \mathbf{0}$. The stress tensor is
+\begin{equation}
+\boldsymbol{\tau}_i =
+\mu_{\text{eff},i} \left( \nabla \mathbf{u}_i + (\nabla \mathbf{u}_i)^{T} \right)
+- \frac{2}{3} \mu_{\text{eff},i} \left( \nabla \cdot \mathbf{u}_i \right) \mathbf{I},
+\label{eq:stress}
+\end{equation}
+with $\mu_{\text{eff},i} = \mu_i + \mu_{t,i}$. The isotropic part $\frac{2}{3}\rho_i k_i \mathbf{I}$ of the Reynolds stress is absorbed into the pressure. The energy balance of phase $i$, written for the specific sensible enthalpy $h_i$, is
+\begin{equation}
+\frac{\partial (\alpha_i \rho_i h_i)}{\partial t}
++ \nabla \cdot (\alpha_i \rho_i \mathbf{u}_i h_i)
+= \alpha_i \frac{\partial p}{\partial t}
++ \nabla \cdot \left( \alpha_i \kappa_{\text{eff},i} \nabla T_i \right)
++ \sum_{j \neq i} H_{ij} \left( T_j - T_i \right)
++ \Gamma_i h_i^{*} + Q_i,
+\label{eq:energy}
+\end{equation}
+where $\kappa_{\text{eff},i} = \kappa_i + \rho_i c_{p,i}\, \nu_{t,i}/Pr_t$ is the effective thermal conductivity, with the turbulent Prandtl number $Pr_t$. The coefficient $H_{ij} = h_{ij}\, a_{ij}$ is the volumetric heat-transfer coefficient between the dispersed phase and the continuous phase, with the interfacial area density $a_{ij}$ and the heat-transfer coefficient $h_{ij}$ given by the correlation of \citet{RanzMarshall1952}, $Nu = 2 + 0.6\, Re^{1/2} Pr^{1/3}$. The enthalpy of the transferred mass is $h_i^{*}$, and $Q_g = -\Delta H_r \left( \alpha_g r_{\text{bulk}} + r_{\text{surface}} \right)$ is the heat absorbed by the endothermic decomposition, with $\Delta H_r = \SI{92.0}{kJ.mol^{-1}}$ at \SI{1313}{K} \citep{Chase1998}. $Q_g$ acts on the gas, where the reactions take place, and $Q_l = Q_s = 0$. The gas species (\ce{CH4}, \ce{H2}, Ar) are transported with the homogeneous rate $\alpha_g r_{\text{bulk}}$ and the surface rate $r_{\text{surface}}$ of Section~\ref{sec:kinetics} as sources. The surface rate requires the gas--metal interface. Above the free surface, where the gas is continuous, the interfacial area of Eq.~\eqref{eq:area} has no physical meaning, and $r_{\text{surface}}$ is therefore multiplied by the presence factor of the molten metal
+\begin{equation}
+\psi = \min\left\{1, \max\left\{0, \frac{\alpha_l - 0.3}{0.4}\right\}\right\},
+\label{eq:psi}
+\end{equation}
+which uses the thresholds with which the interfacial models treat the molten metal as the continuous phase ($\alpha_l \geq 0.7$) or as dispersed ($\alpha_l \leq 0.3$). In the bubbly molten metal $\alpha_l$ exceeds 0.7 everywhere, so $\psi = 1$ there, and the catalytic reaction vanishes in the headspace. The homogeneous reaction proceeds wherever the gas is hot.
+
+\subsubsection{Interfacial forces}
+\label{sec:forces}
+
+The momentum transferred to phase $i$ is the sum over the other phases $j$ of the drag, virtual mass, lift, wall lubrication and turbulent dispersion forces,
+\begin{equation}
+\mathbf{M}_i = \sum_{j \neq i} \left( \mathbf{F}_{D,ij} + \mathbf{F}_{VM,ij} + \mathbf{F}_{L,ij} + \mathbf{F}_{WL,ij} + \mathbf{F}_{TD,ij} \right),
+\label{eq:Mi}
+\end{equation}
+with $\mathbf{F}_{ji} = -\mathbf{F}_{ij}$ for each force. For a dispersed phase $d$ in a continuous phase $c$, with the relative velocity $\mathbf{u}_r = \mathbf{u}_d - \mathbf{u}_c$, the drag force on the dispersed phase is
+\begin{equation}
+\mathbf{F}_{D,dc} = -K_{dc}\, \mathbf{u}_r,
+\label{eq:drag}
+\end{equation}
+with the drag coefficient per unit volume
+\begin{equation}
+K_{dc} = \frac{3}{4}\, C_D\, \frac{\alpha_d \rho_c |\mathbf{u}_r|}{d_{32}},
+\label{eq:Kdc}
+\end{equation}
+the virtual mass force is
+\begin{equation}
+\mathbf{F}_{VM,dc} = C_{vm}\, \alpha_d \rho_c \left( \frac{D_c \mathbf{u}_c}{Dt} - \frac{D_d \mathbf{u}_d}{Dt} \right),
+\label{eq:vm}
+\end{equation}
+the lift force is
+\begin{equation}
+\mathbf{F}_{L,dc} = -C_L\, \alpha_d \rho_c\, \mathbf{u}_r \times (\nabla \times \mathbf{u}_c),
+\label{eq:lift}
+\end{equation}
+the wall lubrication force is
+\begin{equation}
+\mathbf{F}_{WL,dc} = C_{WL}\, \alpha_d \rho_c\, \left| \mathbf{u}_r - (\mathbf{u}_r \cdot \mathbf{n}_w)\, \mathbf{n}_w \right|^2 \mathbf{n}_w,
+\label{eq:wl}
+\end{equation}
+where $\mathbf{n}_w$ is the unit normal pointing away from the nearest wall, and the turbulent dispersion force is
+\begin{equation}
+\mathbf{F}_{TD,dc} = -K_{dc}\, \frac{\nu_{t,c}}{\sigma_{TD}} \left( \frac{\nabla \alpha_d}{\alpha_d} - \frac{\nabla \alpha_c}{\alpha_c} \right),
+\label{eq:td}
+\end{equation}
+with $\sigma_{TD} = 0.9$ \citep{Burns2004}.
+
+The drag coefficient $C_D$ of the bubbles in the molten metal is given by the \citet{IshiiZuber1979} correlation, which accounts for bubble deformation and swarm effects. The \citet{SchillerNaumann1933} correlation is used for metal droplets in the gas, with a droplet diameter of \SI{20}{\micro m}, and for the carbon particles in both fluids, and a segregated-flow model \citep{Marschall2011} where neither the gas nor the metal is dispersed, in which the friction between the two continuous fluids is proportional to the square of the volume-fraction gradient, with an inertial and a viscous contribution weighted by the coefficients $m = 0.5$ and $n = 8$. The virtual mass coefficient is $C_{vm} = 0.5$. The lift coefficient $C_L$ follows \citet{Tomiyama2002}, with the bubble aspect ratio of \citet{Wellek1966}. The wall lubrication coefficient follows \citet{Tomiyama1998b}, $C_{WL} = f(Eo)\, (d_{32}/2)\, [1/y_w^2 - 1/(D - y_w)^2]$ with $f(Eo) = 0.00599\, Eo - 0.0187$ for $5 \le Eo < 33$, where $y_w$ is the distance from the wall. The correlation describes bubbles whose centres are at least one radius from the wall, and it is therefore evaluated with $y_w$ bounded below by $d_{32}/2$. Virtual mass, lift and wall lubrication act on the bubbles in the molten metal, and the turbulent dispersion force acts only in the turbulent cases.
+
+\subsubsection{Bubble-induced turbulence modelling}
+\label{sec:bit}
+
+In bubble columns without a net liquid flow, the velocity fluctuations of the liquid are generated by the bubbles, through their wakes and through the shear of the plumes and of the large-scale circulation they drive. Models of this bubble-induced turbulence (BIT) have been developed and tested for air--water flows \citep{RzehakKrepper2013,Innocenti2021}. No measurement of turbulence in a liquid-metal bubble column is available, because the molten metal is opaque, and the same mechanisms are assumed to act in it. The bubble Reynolds number is higher than in water (Table~\ref{tab:dimless}), so the wakes are at least as turbulent, but the coefficients of the model were calibrated in water and their use for the molten metal is an assumption that the simulations test only indirectly, through the conversion. Turbulence in the continuous metal is modelled with the $k$--$\omega$ SST model \citep{Menter1994} extended with the BIT sources of the baseline model of \citet{Liao2019}. The sources enter the right-hand sides of the $k$ and $\omega$ transport equations of the SST model. They inject the work of the drag force into $k$ and dissipate it on the bubble time scale $\tau_B$,
+\begin{align}
+S_k &= C_k\, |\mathbf{F}_D|\, |\mathbf{u}_g - \mathbf{u}_l|, \label{eq:bitsources}\\
+S_\omega &= \frac{1}{\beta^* k}\, S_\varepsilon - \frac{\omega}{k}\, S_k, \label{eq:bitomega}\\
+S_\varepsilon &= C_\varepsilon\, \frac{S_k}{\tau_B}, \label{eq:biteps}\\
+\tau_B &= \frac{d_{32}}{|\mathbf{u}_g - \mathbf{u}_l|}, \label{eq:taub}
+\end{align}
+where $\mathbf{F}_D$ is the drag force per unit volume, $\beta^*$ the SST coefficient, and the pre-factors are those calibrated by \citet{Ma2017} against direct numerical simulations of bubbly channel flow,
+\begin{align}
+C_k &= \min\left(0.18\, Re_p^{0.23},\ 1\right), \label{eq:bitcoeffs}\\
+C_\varepsilon &= 0.3\, C_D, \label{eq:bitcoeffeps}
+\end{align}
+in contrast to the constant pre-factors of earlier formulations \citep{SatoSekoguchi1975,Lahey2005,Behzadi2004}. The sources are multiplied by $\alpha_l$ and switched off where the metal is not the continuous phase ($\alpha_l < 0.5$), e.g.\ in gas-rich cells at the orifices, where the drag work of the dispersed-bubble closure is not defined. Without bubbles the model reduces to the standard SST model.
+
+\subsubsection{Population balance equations}
+\label{sec:pbe}
+
+The size distributions of the bubbles and of the carbon particles are described by population balance equations \citep{Ramkrishna2000,Lehnigk2022},
+\begin{equation}
+\frac{\partial n}{\partial t} + \nabla \cdot (\mathbf{u}_d\, n) = S_{\text{coalescence}} + S_{\text{breakup}} + S_{\Gamma},
+\label{eq:pbe}
+\end{equation}
+where $n(v,\mathbf{x},t)$ is the number density of particles of volume $v$, $\mathbf{u}_d$ the velocity of the dispersed phase, $S_{\text{coalescence}}$ and $S_{\text{breakup}}$ the net rates of birth and death of particles of volume $v$ by coalescence and by breakup, and $S_{\Gamma}$ the change of size by interphase mass transfer and gas expansion, a convection along the size coordinate with the growth rate $\dot v$ of the particle volume. For the bubbles, $\dot v$ follows from the decompression and from the loss of the mass of the carbon produced. For the carbon particles, it follows from the deposition of the reaction product. Equation~\eqref{eq:pbe} is discretised with the fixed-pivot method of classes of \citet{KumarRamkrishna1996}, as implemented by \citet{Lehnigk2022}, in which $M$ size groups of fixed volume $v_k$ (diameter $d_k$) are transported as fractions $f_k$ of the dispersed-phase volume,
+\begin{equation}
+\frac{\partial (\alpha_d \rho_d f_k)}{\partial t} + \nabla \cdot (\alpha_d \rho_d \mathbf{u}_d f_k) = \rho_d\, S_k,
+\label{eq:sizegroup}
+\end{equation}
+with
+\begin{equation}
+\sum_{k=1}^{M} f_k = 1.
+\label{eq:sumf}
+\end{equation}
+Here $S_k = S_{\text{coalescence},k} + S_{\text{breakup},k} + S_{\Gamma,k}$ is the volumetric source of group $k$, and $n_k = \alpha_d f_k/v_k$ its number concentration. A coalescence product or a breakup daughter of volume $v$ that falls between two pivots is assigned to both with the linear weights
+\begin{equation}
+w_i(v) =
+\begin{cases}
+(v - v_{i-1})/(v_i - v_{i-1}), & v_{i-1} \le v \le v_i, \\
+(v_{i+1} - v)/(v_{i+1} - v_i), & v_i \le v \le v_{i+1}, \\
+0, & \text{otherwise},
+\end{cases}
+\label{eq:pivotweights}
+\end{equation}
+which conserve number and volume. The coalescence source of group $i$ is
+\begin{equation}
+S_{\text{coalescence},i} = v_i \left[ \sum_{j \le k} \left( 1 - \tfrac{1}{2} \delta_{jk} \right) w_i(v_j + v_k)\, \beta_{jk}\, n_j n_k - n_i \sum_{j} \beta_{ij}\, n_j \right],
+\label{eq:scoald}
+\end{equation}
+where $\beta_{jk}$ is the coalescence kernel of groups $j$ and $k$ (given below), and the breakup source is
+\begin{equation}
+S_{\text{breakup},i} = v_i \left[ \sum_{j \ge i} \Delta_{ij}\, g_{ij}\, n_j + \sum_{j} \sum_{k \le j} w_i(v_j - v_k)\, \Delta_{kj}\, g_{kj}\, n_j - n_i \sum_{k \le i} \Delta_{ki}\, g_{ki} \right],
+\label{eq:sbreakd}
+\end{equation}
+where $g_{ij}$ is the rate, per unit daughter volume, at which a particle of group $j$ breaks into a daughter of group $i$ and its complement $v_j - v_i$ (given below), and $\Delta_{ij}$ is the width of class $i$ within the volume range of the parent. The three terms are the birth of the daughter, the birth of its complement, assigned to the pivots with the weights $w_i$, and the death of the parent. The growth source $S_{\Gamma,i}$ follows from an upwind discretisation of the convection along the size coordinate. The Sauter mean diameter,
+\begin{equation}
+d_{32} = \left( \sum_{k=1}^{M} \frac{f_k}{d_k} \right)^{-1},
+\label{eq:d32}
+\end{equation}
+determines the drag force and, through Eq.~\eqref{eq:area}, the interfacial area of the surface reaction.
+
+\label{sec:coalbreak}The coalescence kernel $\beta_{ij}$ and the breakup rate $g_{ij}$ of Eqs.~\eqref{eq:scoald} and \eqref{eq:sbreakd} are the baseline closures of \citet{Liao2015}, with the value of the efficiency coefficient given in their corrigendum \citep{Liao2021}. The bubbles considered here, 2 to \SI{49}{mm}, are much larger than the Kolmogorov scale of the molten metal, $\eta = (\nu_l^3/\varepsilon)^{1/4} \approx \SI{40}{\micro m}$, so the terms of the model for bubbles smaller than $\eta$ (eddy capture and the viscous film-drainage efficiency) never act and are omitted below. For two bubbles of diameters $d_i$ and $d_j$ the coalescence kernel is
+\begin{equation}
+\beta_{ij} = C_{\text{pack}} \left[ A_{ij} \left( u_{\text{turb}} + \tfrac{1}{2} u_{\text{buoy}} + \tfrac{1}{2} u_{\text{shear}} \right) \lambda_{ij} + h_{\text{wake},ij} \right],
+\label{eq:beta}
+\end{equation}
+where $A_{ij} = \pi (d_i + d_j)^2/4$ is the collision cross-section and the characteristic relative velocities of collisions by turbulent fluctuations, by the difference in rise velocity and by the mean shear are
+\begin{align}
+u_{\text{turb}} &= \sqrt{2}\, \left( d_i^{2/3} + d_j^{2/3} \right)^{1/2} \varepsilon^{1/3}, \label{eq:uturb}\\
+u_{\text{buoy}} &= \left| u_{T,i} - u_{T,j} \right|, \label{eq:ubuoy}\\
+u_{\text{shear}} &= \frac{d_i + d_j}{2\pi}\, \dot\gamma, \label{eq:ushear}
+\end{align}
+with $\dot\gamma = \sqrt{2}\, |\mathbf{S}_l|$ the strain rate of the metal and $u_{T,i}$ the terminal velocity of a bubble of size $i$ in quiescent liquid, obtained from the Ishii--Zuber drag. The film-drainage efficiency is
+\begin{equation}
+\lambda_{ij} = \exp \left( - C_{\text{eff}} \sqrt{\frac{\rho_l\, d_{\text{eq}}\, u_{\max}^2}{\sigma}} \right),
+\label{eq:lambda}
+\end{equation}
+with $d_{\text{eq}} = 2 d_i d_j/(d_i + d_j)$, $u_{\max} = \max(u_{\text{turb}}, u_{\text{buoy}}, u_{\text{shear}})$ and $C_{\text{eff}} = 2.5$. Wake entrainment, which does not involve film drainage, contributes
+\begin{equation}
+h_{\text{wake},ij} = \frac{\pi}{8} \sum_{k \in \{i, j\}} d_k^2\, u_{T,k}\, C_{D,k}^{1/3}\, \Phi(d_k),
+\label{eq:hwake}
+\end{equation}
+where $\Phi(d) = (d - d_{\text{crit}}/2)^6 / [(d - d_{\text{crit}}/2)^6 + (d_{\text{crit}}/2)^6]$ for $d \ge d_{\text{crit}}/2$ and zero otherwise switches the mechanism on for bubbles larger than half the critical diameter of the transition to cap bubbles, $d_{\text{crit}} = 4\sqrt{\sigma/(g(\rho_l - \rho_g))} = \SI{8.0}{mm}$ for the present alloy, so that the injected bubbles lie in the range where wake-induced coalescence and shape instability matter. The packing factor
+\begin{equation}
+C_{\text{pack}} = \min \left( \frac{P_{\max}}{P_{\max} - \alpha_g},\ 2 \right),
+\label{eq:cpack}
+\end{equation}
+with $P_{\max} = 0.8$, accounts for the increased collision frequency in dense swarms. It diverges where the gas becomes continuous and is therefore bounded by a factor of two, which leaves it unchanged for the gas volume fractions found in the molten metal ($\alpha_g < 0.3$).
+
+Breakup is binary. The rate at which a bubble of diameter $d_j$ breaks into daughters of diameters $d_i$ and $d_k = (d_j^3 - d_i^3)^{1/3}$, per unit volume of the daughter, is
+\begin{equation}
+g_{ij} = \frac{1}{v_j\, d_j} \sum_{m} H(\tau_m - \tau_{\text{crit}}) \sqrt{\frac{\tau_m - \tau_{\text{crit}}}{\rho_l}},
+\label{eq:gbreak}
+\end{equation}
+where $H$ is the Heaviside function, so that breakup occurs when a disruptive stress $\tau_m$ exceeds the critical stress
+\begin{equation}
+\tau_{\text{crit}} = \max \left\{ \frac{6\sigma}{d_j} \left[ \left( \frac{d_i}{d_j} \right)^2 + \left( \frac{d_k}{d_j} \right)^2 - 1 \right],\ \frac{\sigma}{\min(d_i, d_k)} \right\},
+\label{eq:taucrit}
+\end{equation}
+the larger of the surface-energy increase of the pair and the capillary pressure of the smaller daughter. The disruptive stresses of turbulent fluctuations, of the mean shear and of the interfacial friction due to the slip of the bubble are
+\begin{align}
+\tau_{\text{turb}} &= \rho_l\, (\varepsilon d_j)^{2/3}, \label{eq:tauturb}\\
+\tau_{\text{shear}} &= \mu_l\, \dot\gamma, \label{eq:taushear}\\
+\tau_{\text{fric}} &= \tfrac{1}{2} B_{\text{fric}}\, \rho_l\, C_{D,j}\, u_{T,j}^2, \label{eq:taufric}
+\end{align}
+with $B_{\text{fric}} = 0.25$ and the remaining model coefficients equal to unity. The turbulent contributions to coalescence and breakup depend on the dissipation rate $\varepsilon = \beta^* k\,\omega$ of the BIT model. Bubble-induced turbulence thus controls the balance between coalescence and breakup, and hence $d_{32}$ and the interfacial area. The applicability of these closures, developed for air--water systems, to liquid metals is studied in Section~\ref{sec:3dmechanisms} by switching individual mechanisms off.
+
+\section{Flow configurations}
+\label{sec:config}
+
+\subsection{Experiments of Upham et al.}
+\label{sec:experiment}
+
+The simulations are based on the bubble column of \citet{Upham2017}, a 304 stainless-steel tube of \SI{3}{cm} internal diameter and \SI{1.2}{m} length containing \ce{Ni_{0.27}Bi_{0.73}}, into which a feed of 80\% methane and 20\% argon (inlet partial pressures of 160 and \SI{40}{kPa}) was injected through a quartz tube at a total flow of 10 standard \si{cm^3.min^{-1}}. The depth of the injection point below the molten-metal surface was varied up to \SI{1.1}{m}, and the methane conversion was measured with a mass spectrometer at average temperatures of 1040 and \SI{1065}{\celsius}. The top \SI{5}{cm} were kept about \SI{100}{K} cooler to prevent gas-phase reactions in the headspace, which is not represented in the simulations. Following \citet{Catalan2022}, a molten-metal depth of \SI{1.15}{m} is used, which corresponds to the deepest injection point of their comparison.
+
+\subsection{One-dimensional configuration}
+\label{sec:1dconfig}
+
+The parameters of the 1D simulations are listed in Table~\ref{tab:defaults}. The inlet superficial velocity corresponds to the 10 standard \si{cm^3.min^{-1}} feed at the inlet pressure and temperature, and at \SI{1065}{\celsius} it is scaled with the absolute temperature. The reduced-order model is integrated with 1000 axial steps. The same case was computed with the Eulerian solver of the open-source finite-volume framework OpenFOAM (version 13) \citep{Weller1998}, in which the interfacial-area-dependent surface reaction of Eq.~\eqref{eq:rsurface} was implemented as a phase-specific surface reaction model, with the drag closure of the reduced-order model (Table~\ref{tab:defaults}). The domain is \SI{1.20}{m} high, with \SI{1.15}{m} of molten metal and a \SI{0.05}{m} gas freeboard, discretised with 240 cells along the axis. The profiles are evaluated in the molten metal below \SI{1.13}{m}, since the cell under the surface and the freeboard carry the composition of the gas-continuous region. The molten metal is initialised with $\alpha_g = 0.0028$ and a negligible solid fraction ($10^{-8}$). The temporal derivatives are discretised with the implicit Euler scheme, the convective terms with second-order limited schemes, and the pressure--velocity coupling with the PIMPLE algorithm (two outer and three inner correctors). The time step is adapted to keep the Courant number below 0.5, and \SI{20}{s} of physical time are simulated.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameters of the 1D validation case at \SI{1040}{\celsius}.}
+\label{tab:defaults}
+\begin{tabular}{llp{6.5cm}}
+\toprule
+Quantity & Symbol & Value \\
+\midrule
+Molten-metal height & $H$ & \SI{1.15}{m} \\
+Column diameter & $D$ & \SI{0.030}{m} \\
+Temperature & $T$ & \SI{1313.15}{K} \\
+Pressure at the free surface & $p_{\mathrm{top}}$ & \SI{100}{kPa} \\
+Inlet superficial gas velocity & $j_{g,0}$ & \SI{0.575}{mm.s^{-1}} \\
+Inlet composition (molar) & -- & 80\% \ce{CH4}, 20\% Ar \\
+Bubble diameter & $d_b$ & \SI{8.09}{mm} (Akita--Yoshida value at the inlet, \citealp{Catalan2022}) \\
+Drag closure & -- & \citet{Tomiyama1998} \\
+Liquid metal density & $\rho_l$ & \SI{9500}{kg.m^{-3}} \\
+Liquid metal viscosity & $\mu_l$ & \SI{2.5e-3}{Pa.s} \\
+Surface tension & $\sigma$ & \SI{0.37}{N.m^{-1}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Three-dimensional configurations}
+\label{sec:3dconfig}
+
+The three-dimensional model is applied first to the laboratory column of \citet{Upham2017} at 1040 and \SI{1065}{\celsius}, for comparison with the measured conversions (Section~\ref{sec:3dvalidation}). The column has a diameter of \SI{0.03}{m}, a single central orifice of about \SI{25}{mm^2}, \SI{1.15}{m} of molten metal and a gas headspace of \SI{0.05}{m} (Fig.~\ref{fig:3dconfig}a), with the feed and the properties of Table~\ref{tab:defaults}. At \SI{1065}{\celsius} the inlet flow is scaled with the absolute temperature, as in the one-dimensional model. The diameter of this column is only about four injected bubble diameters, so cells smaller than the bubbles are needed to resolve the plume and the return flow along the wall. Its mesh has \SI{2.5}{mm} cells in the cross-section and \SI{5}{mm} cells along the axis (\num{31920} cells including the headspace), so that the diameter spans twelve cells, and its discretisation is checked with a coarser mesh of \SI{3.5}{mm} cells (\ref{app:numerics}). The complete model with bubble-induced turbulence, coalescence and breakup is used, with the simulation time and the averaging of the wider columns described next.
+
+The scale-up study then considers cylindrical columns of diameter $D = 0.10$, 0.30 and \SI{0.50}{m} with a molten-metal height of \SI{1.15}{m} (Fig.~\ref{fig:3dconfig}b). The domains are discretised with five-block O-grid meshes of nominally \SI{10}{mm} cells in the cross-section and along the axis, i.e.\ cells of the order of the bubble diameter (Table~\ref{tab:3dmatrix}). Gas is injected through one, seven and nineteen orifices on a hexagonal lattice of pitch \SI{0.10}{m}, located at least \SI{30}{mm} from the wall and each represented by the bottom faces within \SI{11.3}{mm} of its centre (about \SI{4}{cm^2}). The remaining bottom surface is a wall. Every orifice receives the same mass flow of feed gas, $\dot m_o = \rho_{g,0}\, j_g \pi D^2/(4 N_o)$, where $j_g$ is defined at the pressure at the base of the unaerated molten metal (\SI{207}{kPa}, as in the one-dimensional model) and $\rho_{g,0}$ is the feed density at that pressure. The inlet gas fraction is 0.05 at the laboratory gas velocity, $j_g = \SI{0.575}{mm.s^{-1}}$, and 0.30 at the twenty-fold higher velocity, $j_g = \SI{11.5}{mm.s^{-1}}$. The bubble size distribution is represented by 24 groups between 2.0 and \SI{49}{mm}, five per doubling of the diameter (volume ratio 1.52), with the injected diameter of \SI{8.09}{mm} as one of the groups. The carbon is represented by nine groups between 1 and \SI{10}{mm}, which evolve only through the deposition of the reaction product.
+
+For each diameter and gas velocity, three levels of physical modelling are compared (Table~\ref{tab:3dmatrix}), (i) metal flow computed with the molecular viscosity alone and without coalescence or breakup, referred to as laminar, (ii) bubble-induced turbulence (Section~\ref{sec:bit}) with turbulent dispersion, and (iii) bubble-induced turbulence with coalescence and breakup (Section~\ref{sec:coalbreak}), referred to as the complete model. In addition, the roles of the individual mechanisms are examined for $D = \SI{0.30}{m}$ by replacing the BIT model by the standard SST model and by switching off the slip-driven breakup or the wake-entrainment coalescence (Section~\ref{sec:3dmechanisms}). The walls are no-slip for all phases. A gas headspace of \SI{0.05}{m} (\SI{0.15}{m} at the higher gas velocity, as in the experimental column) accommodates the swelling of the molten metal, about \SI{7}{cm} at the higher gas velocity. The free surface is resolved, and the top of the headspace is an outlet at fixed pressure through which the gas leaves and only gas may enter. The metal therefore remains in the domain, and the overall gas volume fraction is a result of the simulation. The molten metal is initialised at rest with a uniform gas volume fraction of 0.003 (0.03 at the higher gas velocity) and a hydrostatic pressure, and the headspace with gas at the outlet pressure. The hydrodynamic simulations are isothermal, with the gas at the operating temperature and the walls at $T_w = T$, and the temperature field of the molten metal is evaluated afterwards on the time-averaged flow (Section~\ref{sec:heat}). The dimensionless groups that characterise the configurations, including the circulation number $N_c$ used in Section~\ref{sec:3dparametric}, are given in \ref{app:dimless}.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_3dconfig}%
+\caption{Schematic of the three-dimensional configurations (not to scale). (a) Laboratory column ($D = \SI{0.03}{m}$, one orifice). (b) Columns of diameter $D = 0.10$, 0.30 and \SI{0.50}{m} with \SI{1.15}{m} of molten metal. The feed is injected through orifices in the bottom wall, a gas headspace of 0.05--\SI{0.15}{m} above the molten metal ends in an outlet at fixed pressure, and the conversion is evaluated on the plane $y = \SI{1.10}{m}$. (c) Orifice layouts, a hexagonal lattice of pitch \SI{0.10}{m}, with every orifice at least \SI{30}{mm} from the wall. (d) Five-block O-grid of the cross-section for $D = \SI{0.10}{m}$ and \SI{10}{mm} cells. The dots mark the block corners, where the cells are most distorted.}
+\label{fig:3dconfig}
+\end{figure}
+
+\textit{Averaging and evaluation of the conversion:} Each simulation covers \SI{80}{s} of physical time, and statistics are accumulated over 40--\SI{80}{s}, except in the \SI{0.10}{m} column at the laboratory gas velocity, whose plume first settles into an unstable axisymmetric state and which is averaged over 100--\SI{148}{s}. The numerical procedure, the start-up and the statistical uncertainty are described in \ref{app:numerics}. The measured conversions refer to the gas leaving the molten metal, above which the experiment kept the headspace cooler (Section~\ref{sec:experiment}). In the simulations, the catalytic reaction is confined to the molten metal by the factor $\psi$ of Eq.~\eqref{eq:psi}, but the homogeneous reaction continues in the hot headspace, where the gas lingers for seconds to tens of seconds before it leaves the domain. The conversion is therefore evaluated on the plane $y = \SI{1.10}{m}$, \SI{5}{cm} below the undisturbed surface, from an argon balance on the area-integrated instantaneous molar fluxes of the gas. The last centimetres of molten metal, which add about one percentage point to the conversion of the laboratory column, are thus not counted. The axial profiles are cross-section averages of the time-averaged molar fluxes, gas fraction and interfacial area density, so that no products of separately averaged quantities enter the conversion or the Sauter diameter. Above the lowest \SI{2}{cm}, where the gas is injected, the time-averaged argon flux is constant along the height to within 3.3\%, and the conversions obtained from the time-averaged and from the instantaneous fluxes agree to within 0.3 percentage points.
+
+\textit{Mesh and size-group resolution:} The resolution was tested for $D = \SI{0.10}{m}$ with cells of 10, 7.07 and \SI{5}{mm}, for $D = \SI{0.30}{m}$ with cells of \SI{7.5}{mm}, and with three, five and nine groups per doubling of the bubble diameter (\ref{app:numerics}). Cells of \SI{10}{mm}, of the order of the bubble diameter, and five groups per doubling are therefore used for all columns. The resulting mesh uncertainty of the conversion is 2 to 5\% at the laboratory gas velocity, much smaller than the effect of coalescence and breakup, and 5 to 8\% at the higher gas velocity, comparable to that effect. For the laboratory column, cells of 3.5 and \SI{2.5}{mm} give conversions within 0.5 percentage points of each other.
+
+\begin{table}[htbp]
+\centering
+\caption{Matrix of the three-dimensional simulations.}
+\label{tab:3dmatrix}
+\begin{tabular}{ll}
+\toprule
+Parameter & Values \\
+\midrule
+Column diameter $D$ & 0.10, 0.30, \SI{0.50}{m} \\
+Molten-metal height & \SI{1.15}{m}, gas headspace 0.05 (\SI{0.15}{m} at $j_g = \SI{11.5}{mm.s^{-1}}$) \\
+Mesh & O-grid, \SI{10}{mm} cells (\num{10080}--\num{262080} cells) \\
+Gas injection & orifices on a hexagonal lattice, pitch \SI{0.10}{m} (1, 7, 19) \\
+Superficial gas velocity $j_g$ & 0.575, \SI{11.5}{mm.s^{-1}} \\
+Inlet gas fraction at the orifices & 0.05, 0.30 \\
+Model levels & laminar, BIT, BIT + coalescence and breakup \\
+Bubble size groups & 24, 2.0--\SI{49}{mm} (5 per doubling of $d$) \\
+Simulated time & \SI{80}{s} (statistics over 40--\SI{80}{s}), \SI{150}{s} (100--\SI{148}{s}) \\
+ & for $D = \SI{0.10}{m}$ at $j_g = \SI{0.575}{mm.s^{-1}}$ \\
+Mesh independence & 10, 7.07 and \SI{5}{mm} ($D = \SI{0.10}{m}$), \SI{7.5}{mm} ($D = \SI{0.30}{m}$), \\
+ & 2.5 and \SI{3.5}{mm} (laboratory column) \\
+Size discretisation & 3 and 9 groups per doubling ($D = \SI{0.10}{m}$) \\
+Mechanism controls & standard SST, no slip-driven breakup, \\
+ & no wake-entrainment coalescence ($D = \SI{0.30}{m}$) \\
+Laboratory column & $D = \SI{0.03}{m}$, one orifice, 1040 and \SI{1065}{\celsius} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and discussion}
+\label{sec:results}
+
+\subsection{One-dimensional model}
+\label{sec:1dresults}
+
+Figure~\ref{fig:1dcomparison} compares the axial profiles of the reduced-order model with the model of \citet{Catalan2022} and with the conversions measured by \citet{Upham2017}. The pressure decreases hydrostatically from about \SI{207}{kPa} at the base to \SI{100}{kPa} at the free surface. Together with the molar expansion of the reaction, which produces two moles of hydrogen per mole of methane, this decompression raises the superficial gas velocity from 0.58 to about \SI{2.0}{mm.s^{-1}} and the gas volume fraction from 0.0026 to 0.0091, in close agreement with the reference model. The bubbles nevertheless rise at a constant velocity, $u_g = j_g/\alpha_g = \SI{0.222}{m.s^{-1}}$, because at a fixed diameter their slip velocity is fixed and the additional gas raises the gas volume fraction instead. The height is therefore proportional to the residence time of the gas, $t = z/u_g$, which reaches \SI{5.2}{s} at the surface. The predicted outlet conversion is 86\% at \SI{1040}{\celsius}, equal to the measured value, and 94\% at \SI{1065}{\celsius}, against 95\% measured. Because the reduced-order model shares the kinetics and the Akita--Yoshida closure with the model of \citet{Catalan2022}, this agreement confirms the consistency of the present implementation with their model. It also shows that the measured conversions are reproduced with an interfacial area that follows the Akita--Yoshida correlation and a surface rate constant measured independently of this column. The gas volume fraction, bubble diameter and interfacial area of \citet{Catalan2022} in Fig.~\ref{fig:1dcomparison} are model predictions, not measurements.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_1dcomparison}%
+\caption{One-dimensional model at \SI{1040}{\celsius}. Axial profiles of the methane conversion, superficial gas velocity, pressure, gas volume fraction, bubble diameter (fixed $d_b$ in the present model, volume-surface mean diameter $d_{vs}$ of the Akita--Yoshida correlation in the reference model) and interfacial area. \ref{pgfplots:rom}~and \ref{pgfplots:rom1065}~present reduced-order model at 1040 and \SI{1065}{\celsius}, \ref{pgfplots:cat}~reference model of \citet{Catalan2022} and \ref{pgfplots:catnc}~their non-catalytic prediction, \ref{pgfplots:up1040}~and \ref{pgfplots:up1065}~measured conversions \citep{Upham2017} at 1040 and \SI{1065}{\celsius}.}
+\label{fig:1dcomparison}
+\end{figure}
+
+The main difference from the reference model is the bubble diameter. The present model prescribes $d_b = \SI{8.09}{mm}$, whereas \citet{Catalan2022} evaluate the volume-surface mean diameter with the correlation of \citet{AkitaYoshida1974},
+\begin{equation}
+\frac{d_{vs}}{D} = 26\, N_{Bo}^{-0.50}\, N_{Ga}^{-0.12}\, N_{Fr}^{-0.12},
+\label{eq:akita}
+\end{equation}
+where the column Bond, Galilei and Froude numbers are
+\begin{align}
+N_{Bo} &= \frac{g D^2 \rho_l}{\sigma}, \label{eq:NBo}\\
+N_{Ga} &= \frac{g D^3}{\nu_l^2}, \label{eq:NGa}\\
+N_{Fr} &= \frac{j_g}{\sqrt{g D}}. \label{eq:NFr}
+\end{align}
+For the present conditions $N_{Bo} = 227$ and $N_{Ga} = \num{3.8e9}$, and $N_{Fr}$ increases from \num{1.1e-3} to \num{3.7e-3} with $j_g$ along the height. All three lie within the range in which the correlation was established ($0.080 \le N_{Bo} \le \num{4.85e4}$, $\num{6.25e-6} \le N_{Ga} \le \num{1.79e12}$, $\num{8e-4} \le N_{Fr} \le 0.135$, \citealp{AkitaYoshida1973,AkitaYoshida1974}). Because $N_{Fr}$ increases with height, the correlation predicts a diameter decreasing from 8.4 to \SI{7.2}{mm}, close to the profile of \citet{Catalan2022}. The interfacial area of the present model is therefore slightly lower near the top of the column (6.7 versus \SI{7.9}{m^{-1}}), with a small effect on the conversion.
+
+Without the catalytic reaction, the outlet conversion falls from 86.2\% to 33.9\%, consistent with the non-catalytic curve of \citet{Catalan2022}, so that the surface reaction is the dominant pathway. Its rate is set by the interfacial area, and the conversion depends strongly on the surface-to-volume ratio $6/d_b$ of the injected bubbles (Fig.~\ref{fig:1dsensitivity}a). At the same gas flow, it decreases from 98\% for \SI{4}{mm} bubbles to 66\% for \SI{14}{mm} bubbles, while the non-catalytic conversion changes only from 37\% to 29\%. Around the injected diameter, a change of \SI{1}{mm} changes the conversion by about 3.5 percentage points. Since the conversion depends on the product $k_s a$, an error in the interfacial area acts like an error in the surface rate constant, and a $\pm 20\%$ change of either changes the outlet conversion from 81\% to 90\% (Fig.~\ref{fig:1dsensitivity}b), equivalent to a change of about \SI{1.1}{mm} in $d_b$. The absolute conversion predicted by any model is therefore only as accurate as its interfacial area, whereas differences between simulations that share the same kinetics are not affected by this uncertainty. The drag closure matters as much as a 10\% change of the interfacial area. The Ishii--Zuber correlation, which the three-dimensional model uses, gives a slip velocity of \SI{0.200}{m.s^{-1}} for the injected bubbles instead of \SI{0.222}{m.s^{-1}} with the Tomiyama closure, about 12\% more gas, and outlet conversions of 88.7\% with and 36.8\% without the catalytic reaction, against 86.2\% and 33.9\%.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_1dsensitivity}%
+\caption{Sensitivity of the outlet conversion predicted by the reduced-order model at \SI{1040}{\celsius}, (a) to the injected bubble diameter, with (\ref{pgfplots:senscat}) and without (\ref{pgfplots:sensnc}) the catalytic surface reaction (\ref{pgfplots:sensdb}~$d_b = \SI{8.09}{mm}$), and (b) to the surface rate constant (\ref{pgfplots:sensks}), relative to the value of Table~\ref{tab:kinetics}.}
+\label{fig:1dsensitivity}
+\end{figure}
+
+The same case was computed with the Eulerian solver in the configuration of Section~\ref{sec:1dconfig} at both temperatures. The solution reaches a steady state well before the end of the simulation, with the conversion at $z = \SI{1.10}{m}$ changing by less than 0.01 percentage points over the final two seconds, and its profiles coincide with those of the reduced-order model (Fig.~\ref{fig:3dvalidation}). At $z = \SI{1.10}{m}$, the plane at which the conversion of the three-dimensional columns is evaluated, the conversion is 85.0\% in the Eulerian simulation and 84.9\% in the reduced-order model at \SI{1040}{\celsius}, and 93.6\% and 93.4\% at \SI{1065}{\celsius}, with gas volume fractions that agree to within 0.0001. The small differences arise because the Eulerian simulation transports the phase momentum and volume fraction and allows a small variation of the bubble diameter, whereas the reduced-order model obtains the gas volume fraction from an algebraic slip balance at a fixed diameter. Since both use the Tomiyama drag, this agreement verifies the implementation of the interfacial-area-dependent surface reaction and of the drag closure in the Eulerian framework.
+
+\subsection{Validation against the laboratory column}
+\label{sec:3dvalidation}
+
+Figure~\ref{fig:3dvalidation} compares the three levels of modelling of the laboratory column with the measured conversions. The reduced-order model and the one-dimensional Eulerian simulation coincide at both temperatures and, with the Tomiyama drag, reproduce the measured outlet conversions (Section~\ref{sec:1dresults}). With the complete three-dimensional model, the conversion is $83.4 \pm 0.2\%$ at \SI{1040}{\celsius} and $91.9 \pm 0.3\%$ at \SI{1065}{\celsius}, 2.6 and 3.1 percentage points below the measurements, and the temperature dependence is reproduced (8.6 percentage points between the two temperatures against 9 measured). The conversion profiles differ from those of the reduced-order model by at most 3.2 and 4.6 percentage points over the whole height. Like the reduced-order model and the model of \citet{Catalan2022}, the simulation underpredicts the measured conversion in the lower half of the column at \SI{1040}{\celsius} (43\% versus 58\% at $z = \SI{0.35}{m}$). Since the three models share the kinetics but not the hydrodynamics, this part of the deficit is attributed to the kinetic parameters rather than to the flow.
+
+Unlike the reduced-order model, in which the bubble diameter is prescribed, the Eulerian model predicts the bubble size. The Sauter diameter decreases from \SI{8.0}{mm} at the orifice to \SI{6.1}{mm} at the surface (Fig.~\ref{fig:3dvalidation}c), because breakup by the bubble-induced turbulence ($k \approx \SI{1.3e-3}{m^2.s^{-2}}$, i.e.\ velocity fluctuations of about \SI{3}{cm.s^{-1}}) and by the slip of the larger bubbles outweighs their growth by decompression and reaction, which in the absence of breakup enlarges them to about \SI{13}{mm} (Section~\ref{sec:3dparametric}). The time-averaged volume distribution of the bubbles peaks at \SI{6.1}{mm}, with 34\% of the gas volume in bubbles smaller than \SI{6}{mm} and 2.7\% in bubbles larger than \SI{16}{mm}. A hydrodynamic comparison with the reduced-order model requires the same drag closure. With the Ishii--Zuber correlation of the three-dimensional model, the reduced-order model gives conversions of 87.6\% and 95.0\% at $z = \SI{1.10}{m}$ (Fig.~\ref{fig:3dvalidation}). Relative to this reference, the three-dimensional simulation holds 31\% less gas at \SI{1040}{\celsius} (0.0041 against 0.0060 averaged over the molten metal) and 32\% less at \SI{1065}{\celsius}. The bubbles rise in a central plume that carries the liquid upwards at up to \SI{0.10}{m.s^{-1}}, with a return flow of about \SI{0.05}{m.s^{-1}} along the wall, so that their residence time is shorter than that of bubbles rising at the terminal slip velocity through stagnant liquid. The laboratory column is, however, only four bubble diameters wide, and the lift and wall-lubrication closures, derived for bubbles small compared with the pipe, are applied beyond their range. The computed circulation therefore cannot be verified, and the comparison tests the conversion rather than the hydrodynamics.
+
+The smaller bubbles recover most of the interfacial area. It increases from 2.1 to \SI{6.4}{m^{-1}} along the height, 14 to 20\% below the profile of the reduced-order model in the lower half of the column and 8 to 12\% below it above $z \approx \SI{0.75}{m}$, and it remains below the value obtained by \citet{Catalan2022} with the Akita--Yoshida correlation (\SI{7.9}{m^{-1}} at the top). Averaged over the molten metal it is 13 to 16\% lower than in the reduced-order model (3.8 against \SI{4.4}{m^{-1}} at \SI{1040}{\celsius} and 4.0 against \SI{4.7}{m^{-1}} at \SI{1065}{\celsius}), and the conversion at the evaluation plane is 4.3 and 3.1 percentage points lower (83.4\% against 87.6\% and 91.9\% against 95.0\%), consistent with the sensitivity of Section~\ref{sec:1dresults}. The measured conversions lie between the two models. Since the reduced-order model reproduces them with the Tomiyama closure (Section~\ref{sec:1dresults}), the difference between the models at this scale is of the order of the uncertainty of the drag closure itself. All models also assume spherical bubbles in the interfacial area of Eq.~\eqref{eq:area}. With the aspect ratio of \citet{Wellek1966} used for the lift force, bubbles of 6 to \SI{8}{mm} ($Eo = 9$ to 16) are oblate with aspect ratios of 0.5 to 0.4, and their surface exceeds that of the equal-volume sphere by 8 to 15\%. This shared assumption does not affect the comparison between the models, but by the sensitivity of Section~\ref{sec:1dresults} it biases their absolute conversion by 2 to 3 percentage points, of the order of their differences from the measurements.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_3dvalidation}%
+\caption{Laboratory column ($D = \SI{0.03}{m}$) at 1040 and \SI{1065}{\celsius}. Methane conversion, gas volume fraction, Sauter diameter and interfacial area along the height from the three-dimensional Eulerian simulation with the complete model (cross-section averages of the time-averaged fields, \ref{pgfplots:v3d1040} and \ref{pgfplots:v3d1065}), the one-dimensional Eulerian simulation (\ref{pgfplots:v1d1040} and \ref{pgfplots:v1d1065}) and the reduced-order model (\ref{pgfplots:vrom1040} and \ref{pgfplots:vrom1065}), all with the Tomiyama drag. \ref{pgfplots:vromiz}~Reduced-order model with the Ishii--Zuber drag of the three-dimensional model at \SI{1040}{\celsius}. \ref{pgfplots:vay}~Diameter and interfacial area of the Akita--Yoshida correlation used by \citet{Catalan2022} at \SI{1040}{\celsius}. Measured conversion at \SI{1040}{\celsius} (\ref{pgfplots:vup1040}) and \SI{1065}{\celsius} (\ref{pgfplots:vup1065}) \citep{Upham2017}.}
+\label{fig:3dvalidation}
+\end{figure}
+
+\subsection{Effects of column diameter, gas velocity and modelling level}
+\label{sec:3dparametric}
+
+Figure~\ref{fig:3dparametric} summarises the effects of the column diameter and of the gas velocity. Since the orifice pitch is the same in all columns, the comparison is at a fixed number of orifices per unit cross-section, and the \SI{0.10}{m} column differs from the wider ones in having a single, central orifice. At both gas velocities the conversion increases with the diameter, mostly between 0.10 and \SI{0.30}{m}. With the complete model it rises from 79.6 to 84.3 and 87.0\% at the laboratory gas velocity and from 60.3 to 63.0 and 63.2\% at the higher one, and the laminar and BIT models follow the same trend. The Sauter diameter, in contrast, hardly depends on the diameter of the column. It is 10.3 to \SI{10.9}{mm} without coalescence and breakup and, with them, 6.0 to \SI{6.4}{mm} at the laboratory gas velocity and 8.9 to \SI{9.1}{mm} at the higher one. The gain therefore comes from the gas volume fraction, which increases from the smallest to the largest column by about 30\% at the laboratory gas velocity and by 21 to 50\% at the higher one, and raises the interfacial area in proportion.
+
+The wider columns hold more gas because the gas is spread over more of their cross-section. In the \SI{0.10}{m} column the single plume concentrates the gas near the axis. Along a diameter at mid-height, the coefficient of variation of the time-averaged gas volume fraction is 1.3 with BIT at the laboratory gas velocity and 0.55 at the higher one, against 0.5 to 0.7 and 0.3 in the columns with seven and nineteen orifices. The gas therefore rises preferentially in the upflow, where the liquid velocity weighted with the gas volume fraction exceeds its cross-section average by 0.05 to \SI{0.07}{m.s^{-1}} in the \SI{0.10}{m} column and by 0.02 to \SI{0.05}{m.s^{-1}} in the wider columns, which shortens the residence time of the gas in the narrow column. In all columns, the time-averaged liquid flow forms a single circulation, into which the plumes of the individual orifices merge, rising over the inner 50 to 80\% of the radius and descending along the wall. At the laboratory gas velocity the upflow in the core of the wider columns, 0.04 to \SI{0.10}{m.s^{-1}}, is well below the slip velocity of the bubbles (\SI{0.22}{m.s^{-1}}), and the bubbles rise mainly by their slip. At the higher gas velocity the upflow reaches 0.11 to \SI{0.31}{m.s^{-1}} and the downflow along the wall 0.11 to \SI{0.23}{m.s^{-1}}, so that the circulation is as fast as the slip, consistent with circulation numbers $N_c$ of 1.0 to 1.7 (Table~\ref{tab:dimless}).
+
+The effect of coalescence and breakup is clearest at the laboratory gas velocity. Here the \SI{0.10}{m} column converts less methane than the laboratory column, 79.6\% against 83.4\% with the complete model (Fig.~\ref{fig:d100profiles}). The bubble size is the same in both columns ($d_{32} = \SI{6.4}{mm}$), and the difference follows from the lower gas volume fraction, 0.37\% against 0.41\%, which lowers the interfacial area in proportion. The single orifice of the \SI{0.10}{m} column releases the gas into a plume that meanders through the column, with a time-averaged upflow of 0.10 to \SI{0.13}{m.s^{-1}} at mid-height and a return flow of 0.05 to \SI{0.06}{m.s^{-1}} along the wall, comparable to the circulation of the laboratory column. This meandering state develops only after 55 to \SI{100}{s}. The gas first rises in a steady axisymmetric plume on the axis, which is unstable, and statistics taken in this state underestimate the conversion by 8 (BIT) and 16 (complete model) percentage points (\ref{app:numerics}). Without coalescence and breakup, the bubbles grow from 8.2 to \SI{13.0}{mm} along the height by decompression and reaction, and the laminar and BIT models give the same conversion (61.6 and 61.3\%). Breakup changes this picture. With the complete model, $d_{32}$ decreases from 8.0 to \SI{6.0}{mm} along the height, the interfacial area averaged over the molten metal is 2.2 times that with BIT alone, and the conversion is 18 percentage points higher. The volume distribution of the bubbles peaks at \SI{6.1}{mm}, with 34\% of the gas volume in bubbles smaller than \SI{6}{mm}, while coalescence in the plume produces a small tail of large bubbles (2.4\% of the gas volume above \SI{16}{mm}, against 14\% with BIT alone).
+
+A twenty-fold increase of the gas flow lowers the conversion by 6 to 24 percentage points. The gas volume fraction increases only thirteen- to seventeen-fold, because the stronger circulation carries the gas faster, and with coalescence and breakup the bubbles are larger at the higher gas velocity. The interfacial area therefore increases only nine- to eighteen-fold, and since the catalytic contribution per unit height is proportional to $k_s a/j_g$ (Eqs.~\eqref{eq:rsurface} and \eqref{eq:1dbalances}), the conversion decreases. The bubble-induced turbulence is twenty times stronger than at the laboratory gas velocity ($k \approx \SI{0.02}{m^2.s^{-2}}$ averaged over the molten metal, i.e.\ velocity fluctuations of about \SI{0.12}{m.s^{-1}}), and its effect on the conversion depends on the column. In the \SI{0.10}{m} column (Fig.~\ref{fig:d100profileshigh}), the laminar plume contracts into a jet in which the liquid reaches \SI{1.7}{m.s^{-1}}, against \SI{0.7}{m.s^{-1}} with BIT, and the gas concentrates in it, so that BIT raises the gas volume fraction from 3.6\% to 4.9\% and the conversion by 9.3 percentage points. In the wider columns, where the column-scale circulation dominates, BIT raises the conversion by only 1.7 and 2.4 percentage points.
+
+At the higher gas velocity, coalescence and breakup raise the conversion by only 5.1, 6.1 and 5.3 percentage points, against 17 to 18 at the laboratory gas velocity. Breakup still produces a mode of small bubbles at \SI{5.3}{mm}, but at gas volume fractions of several percent coalescence becomes effective and moves 39 to 42\% of the gas volume into bubbles larger than \SI{16}{mm}, with a second mode at 19 to \SI{21}{mm} (Fig.~\ref{fig:bsd}a). Along the height, $d_{32}$ first decreases by breakup from 9.2--\SI{9.5}{mm} near the orifices to 8.4--\SI{8.7}{mm} at $z = \SI{0.3}{m}$ and then increases to 10--\SI{11}{mm} below the surface, where the gas volume fraction reaches 9 to 11\% and coalescence prevails. About 4 to 6\% of the gas volume collects in the largest size group (\SI{49}{mm}), so that the upper end of the distribution is truncated by the size grid.
+
+The computed bubble size therefore depends on the gas velocity, through the gas volume fraction, but hardly on the diameter of the column. The Akita--Yoshida closure of the reduced-order model predicts the opposite trend. Equation~\eqref{eq:akita} gives $d_{vs} \propto D^{-0.30}$ at fixed $j_g$, i.e.\ \SI{5.8}{mm} at the base of the \SI{0.10}{m} column (where $N_{Fr}$ is slightly below its range) against \SI{8.4}{mm} for the laboratory column, and bubbles that also become smaller with the gas velocity. For $D = 0.30$ and \SI{0.50}{m}, the computed Sauter diameters are 1.5 to 1.7 times the values of Eq.~\eqref{eq:akita} at the laboratory gas velocity and three to four times at the higher one, where the correlation, extrapolated beyond the range of $N_{Ga}$ (and, for \SI{0.50}{m}, of $N_{Bo}$), gives 2.9 and \SI{2.5}{mm}. With these diameters the reduced-order model predicts a higher conversion in the \SI{0.10}{m} column than in the laboratory column, 95\% against 86\%, and conversions above 99\% for the wider columns at the higher gas velocity, against 63\% in the three-dimensional simulations. At the same gas volume fraction, a reduced-order model with this correlation would overestimate the interfacial area of the larger columns by the factors above.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_3dparametric}%
+\caption{Outlet conversion and, averaged over the molten metal, gas volume fraction, Sauter diameter and interfacial area versus column diameter. Laminar (\ref{pgfplots:plamlo}, \ref{pgfplots:plamhi}), BIT (\ref{pgfplots:pBITlo}, \ref{pgfplots:pBIThi}) and complete model (\ref{pgfplots:pBITCBlo}, \ref{pgfplots:pBITCBhi}). Open symbols $j_g = \SI{0.575}{mm.s^{-1}}$, filled symbols $j_g = \SI{11.5}{mm.s^{-1}}$. Time averages over 40--\SI{80}{s}, and over 100--\SI{148}{s} for $D = \SI{0.10}{m}$ at $j_g = \SI{0.575}{mm.s^{-1}}$.}
+\label{fig:3dparametric}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_d100profiles}%
+\caption{Axial profiles of the time-averaged conversion, gas volume fraction, Sauter diameter and interfacial area for $D = \SI{0.10}{m}$ at $j_g = \SI{0.575}{mm.s^{-1}}$ (\SI{10}{mm} cells, time averages over 100--\SI{148}{s}). The lines are \ref{pgfplots:d1lam}~laminar, \ref{pgfplots:d1bit}~BIT and \ref{pgfplots:d1cb}~complete model. \ref{pgfplots:d1lab}~laboratory column ($D = \SI{0.03}{m}$, complete model, \SI{1040}{\celsius}).}
+\label{fig:d100profiles}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_d100profileshigh}%
+\caption{As Fig.~\ref{fig:d100profiles}, for $D = \SI{0.10}{m}$ at $j_g = \SI{11.5}{mm.s^{-1}}$ (\SI{10}{mm} cells, time averages over 40--\SI{80}{s}). \ref{pgfplots:d1hlam}~laminar, \ref{pgfplots:d1hbit}~BIT and \ref{pgfplots:d1hcb}~complete model.}
+\label{fig:d100profileshigh}
+\end{figure}
+
+\subsection{Roles of the individual mechanisms}
+\label{sec:3dmechanisms}
+
+The roles of the individual mechanisms are examined for $D = \SI{0.30}{m}$ by switching them off one at a time in the complete model (Table~\ref{tab:mechanisms}, Fig.~\ref{fig:bsd}). At the higher gas velocity, coalescence and breakup together raise the conversion by 6.1 percentage points relative to BIT alone, from 56.9 to 63.0\%. This modest net effect is the difference of two large contributions of opposite sign. Without slip-driven breakup the conversion falls to 46.7\%, 16 percentage points below the complete model, and without wake-entrainment coalescence it rises to 89.6\%, 27 percentage points above it.
+
+Slip-driven breakup is the only effective breakup mechanism at the laboratory gas velocity and the dominant one at the higher gas velocity. Without it, coalescence adds to the growth of the bubbles by decompression and reaction, so that $d_{32}$ reaches 12.1 and \SI{13.6}{mm}, more than with BIT alone (10.9 and \SI{10.7}{mm}), and the conversion falls below that of BIT alone (62.9 against 67.5\% and 46.7 against 56.9\%). The size below which slip-driven breakup stops follows from Eqs.~\eqref{eq:taucrit} and \eqref{eq:taufric}. At the terminal velocity, $C_{D,j}\, u_{T,j}^2 = 4 g d_j (\rho_l - \rho_g)/(3 \rho_l)$ for any drag law, so that the interfacial-friction stress, $\tau_{\text{fric}} = \tfrac{2}{3} B_{\text{fric}} (\rho_l - \rho_g)\, g\, d_j$, grows linearly with the bubble diameter, whereas the smallest critical stress over all pairs of daughters, about $1.45\,\sigma/d_j$, decreases with it. The two are equal at $d_j = \SI{5.9}{mm}$, i.e.\ $0.74\, d_{\text{crit}}$. Slip-driven breakup therefore reduces every bubble larger than about \SI{6}{mm} and none smaller, and its daughters accumulate just below this size. This places the mode of small bubbles at 5.3 to \SI{6.1}{mm} in all distributions (Fig.~\ref{fig:bsd}) and the Sauter diameter at 6.0 to \SI{6.4}{mm} at the laboratory gas velocity.
+
+Wake-entrainment coalescence, Eq.~\eqref{eq:hwake}, acts through the factor $\Phi$, which increases from 2\% at \SI{6}{mm} to 51\% at $d_{\text{crit}} = \SI{8.0}{mm}$ and 98\% at \SI{12}{mm}. It therefore acts on the same bubbles as slip-driven breakup, and the injected bubbles (\SI{8.09}{mm}) lie where both are effective. The coalescence rate grows with the product of the number densities of the colliding bubbles, i.e.\ with the square of the gas volume fraction, whereas the breakup rate grows linearly with it. At the laboratory gas velocity ($\alpha_g < 0.5\%$) breakup therefore prevails, and at most 2.4\% of the gas volume is in bubbles larger than \SI{16}{mm}. At the higher gas velocity, wake entrainment builds the coalescence mode near \SI{19}{mm} and the tail that reaches the largest size group (Fig.~\ref{fig:bsd}a). Without it, breakup alone sets the distribution, with 80\% of the gas volume in bubbles smaller than \SI{6}{mm}, none in bubbles larger than \SI{16}{mm} and $d_{32} = \SI{4.9}{mm}$. These small bubbles rise slowly, so that the gas volume fraction increases by two thirds to 10.8\% (20\% below the surface) and the interfacial area triples.
+
+Replacing the BIT model by the standard SST model, with coalescence and breakup retained, lowers the conversion to 43.0\%, below that of the laminar model (55.2\%). The turbulent kinetic energy averaged over the molten metal is similar (0.020 against \SI{0.022}{m^2.s^{-2}}), because shear production in the plumes replaces the bubble-induced sources higher up, but near the orifices ($z = \SI{0.05}{m}$) it is 40\% lower. The injected gas is then dispersed less, and the plumes remain narrow and dense, with gas volume fractions up to 8.4\% at $z = \SI{0.25}{m}$ against 6.3\%. Coalescence in these dense plumes enlarges the bubbles right above the orifices ($d_{32} = \SI{11.6}{mm}$ at $z = \SI{0.05}{m}$, against \SI{9.2}{mm}), and the gas volume fraction and the interfacial area are 24\% and 42\% lower than with the complete model. At this gas velocity, the bubble-induced turbulence thus acts on the balance of coalescence and breakup largely through the dispersion of the gas, which keeps the local gas volume fraction, and with it the coalescence rate, low.
+
+The interfacial area at elevated gas volume fraction is therefore set by the balance between slip-driven breakup and wake-entrainment coalescence, which change the conversion of the \SI{0.30}{m} column by 16 and 27 percentage points. Both closures were developed for air--water systems, in which $d_{\text{crit}} = \SI{10.8}{mm}$ and the Morton number is thirty times larger, and both act on bubbles near $d_{\text{crit}}$, which in the molten metal is the size of the injected bubbles. Their coefficients, $B_{\text{fric}}$ and the switching function $\Phi$, have not been tested for liquid metals. Coalescence and breakup in a liquid metal have so far been visualised only in bubble chains rising in a gallium alloy \citep{Keplinger2018,Keplinger2019}, which provide no size distributions at gas volume fractions of several percent, and such measurements are needed to calibrate the two mechanisms. Until they are available, the conversions predicted for the higher gas velocity carry an uncertainty of the order of the effect of coalescence and breakup, whereas at the laboratory gas velocity, where breakup prevails, they rest mainly on the closure of slip-driven breakup.
+
+\begin{table}[htbp]
+\centering
+\caption{Roles of the individual mechanisms for $D = \SI{0.30}{m}$ (\SI{10}{mm} cells, time averages over 40--\SI{80}{s}). Outlet conversion with the standard error of five batch means and, averaged over the molten metal, gas volume fraction, Sauter diameter, interfacial area and turbulent kinetic energy of the metal. The complete model (BIT + C/B) is compared with BIT without coalescence and breakup, with the standard SST model without bubble-induced sources (SST + C/B), and with slip-driven breakup ($\tau_{\text{fric}}$, Eq.~\eqref{eq:taufric}) or wake-entrainment coalescence ($h_{\text{wake}}$, Eq.~\eqref{eq:hwake}) switched off.}
+\label{tab:mechanisms}
+\small
+\begin{tabular}{llrrrrrr}
+\toprule
+$j_g$ (\si{mm.s^{-1}}) & Model & $X_{\mathrm{CH_4}}$ (\%) & s.e. & $\alpha_g$ (\%) & $d_{32}$ (mm) & $a$ (\si{m^{-1}}) & $k$ ($10^{-3}$\,\si{m^2.s^{-2}}) \\
+\midrule
+11.5  & BIT                       & 56.85 & 0.23 & 5.45  & 10.7 & 30.6 & 23.5 \\
+      & BIT + C/B                 & 62.95 & 0.35 & 6.45  & 8.86 & 43.7 & 21.7 \\
+      & SST + C/B                 & 42.97 & 0.44 & 4.90  & 11.6 & 25.4 & 20.1 \\
+      & no slip-driven breakup    & 46.70 & 0.17 & 4.50  & 13.6 & 19.9 & 25.6 \\
+      & no wake entrainment       & 89.61 & 0.13 & 10.8  & 4.91 & 132  & 19.3 \\
+\midrule
+0.575 & BIT                       & 67.46 & 0.21 & 0.348 & 10.9 & 1.92 & 1.12 \\
+      & BIT + C/B                 & 84.25 & 0.43 & 0.434 & 6.19 & 4.21 & 0.94 \\
+      & no slip-driven breakup    & 62.93 & 0.41 & 0.323 & 12.1 & 1.60 & 1.22 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_bsd}%
+\caption{Time-averaged volume distribution of the bubbles in the molten metal for $D = \SI{0.30}{m}$, as the fraction of the gas volume in each size group (five groups per doubling of the diameter). (a) $j_g = \SI{11.5}{mm.s^{-1}}$ and (b) $j_g = \SI{0.575}{mm.s^{-1}}$. \ref{pgfplots:bsdbit}~BIT, \ref{pgfplots:bsdcb}~complete model, \ref{pgfplots:bsdsst}~standard SST model with coalescence and breakup, \ref{pgfplots:bsdnoif}~without slip-driven breakup and \ref{pgfplots:bsdnowe}~without wake-entrainment coalescence. \ref{pgfplots:bsdlim}~smallest diameter broken by the slip, $0.74\,d_{\text{crit}} = \SI{5.9}{mm}$.}
+\label{fig:bsd}
+\end{figure}
+
+\subsection{Heat supply and energy efficiency}
+\label{sec:heat}
+
+\textit{Thermal time scales:} The thermal relaxation time of an \SI{8}{mm} bubble, $d_b^2/(4\pi^2 \kappa_g)$ with a gas thermal diffusivity $\kappa_g \approx \SI{1e-4}{m^2.s^{-1}}$, is about \SI{15}{ms}, so that the gas is thermally slaved to the molten metal. Without heating, the endothermic sink at the higher gas velocity, about \SI{14}{kW} per square metre of cross-section at 90\% conversion, would cool the molten metal by less than \SI{0.01}{K.s^{-1}}, with $\rho_l c_{p,l} = \SI{1.78e6}{J.m^{-3}.K^{-1}}$ and $c_{p,l} = \SI{187}{J.kg^{-1}.K^{-1}}$ obtained from the heat capacities of liquid bismuth \citep{NEA2007} and liquid nickel \citep{Chase1998} by the Neumann--Kopp rule. The temperature field of the molten metal therefore develops over $10^2$--$10^3$~s, much more slowly than the flow, which justifies the isothermal hydrodynamic simulations.
+
+\textit{Temperature calculation:} The temperature field is obtained in a second step by solving the energy balance of the metal, Eq.~\eqref{eq:energy}, to steady state on the time-averaged flow of each simulation. This flow is described by the time-averaged metal velocity, projected onto a divergence-free field, and by the effective diffusivity $\kappa_l/(\rho_l c_{p,l}) + \nu_{t,l}/Pr_t$, with the turbulent viscosity averaged over the eleven fields written during the averaging window. The heat sink $Q_g$ is evaluated from the rate laws of Section~\ref{sec:kinetics} on the same fields, in the cells where the metal is continuous. The walls and the orifices are held at $T_w = T$ (heated walls and preheated feed), and the molten-metal surface is adiabatic. The thermal conductivity of the molten metal is $\kappa_l = \SI{20}{W.m^{-1}.K^{-1}}$, from the correlation for liquid bismuth \citep{NEA2007}, and $Pr_t = 0.85$. Because the transport of heat by the resolved fluctuations of the flow is not included, the computed temperature differences are upper bounds. This is checked by a fully coupled, non-isothermal continuation of the simulation for $D = \SI{0.50}{m}$ at the higher gas velocity with the complete model, started from the steady temperature field, in which the gas and the carbon are thermally slaved to the metal and the reaction enthalpy is removed from the energy balance of the metal (\ref{app:thermal}).
+
+\textit{Energy demand:} The heat absorbed in the reactor per mole of methane converted is the reaction enthalpy at the operating temperature, $\Delta H_r(\SI{1313}{K}) = \SI{92.0}{kJ.mol^{-1}}$, i.e.\ \SI{6.34}{kWh} per kg of hydrogen, independent of the conversion and of the hydrodynamics. Heating the feed (80\% \ce{CH4}, 20\% Ar) from ambient temperature requires a further \SI{67.6}{kJ} per mole of methane fed. Without heat recovery, the demand is therefore 11.0 to \SI{15.7}{kWh} per kg of hydrogen for conversions between 100\% and 50\% (11.7 to \SI{13.7}{kWh.kg^{-1}} at the computed conversions of 87 and 63\%). Since the sensible heat of the products leaving at the reactor temperature exceeds that required by the feed (\SI{83.9}{kJ} versus \SI{67.6}{kJ} per mole of methane fed at 95\% conversion), ideal recuperation reduces the external demand to the reactor duty. On a lower-heating-value basis, the thermal efficiency of hydrogen production, $\eta = 2 X\, \mathrm{LHV_{H_2}}/(\mathrm{LHV_{CH_4}} + q)$, is 0.54 at complete conversion with recuperation, 0.52 at 95\% and 0.47 at 86\% conversion (0.50, 0.48 and 0.44 without heat recovery). The carbon, \SI{2.98}{kg} per kg of hydrogen, retains a heating value equal to 49\% of that of the methane.
+
+\textit{Melting and holding:} Heating the \ce{Ni_{0.27}Bi_{0.73}} from ambient temperature to \SI{1040}{\celsius}, estimated from the heat capacities and heats of fusion of the components, requires about \SI{250}{kJ.kg^{-1}}, or \SI{760}{kWh} per square metre of cross-section for a molten-metal height of \SI{1.15}{m}. At the higher gas velocity and the computed conversion of 63\%, this equals about three days of reactor duty, less than 1\% of the energy over a year of continuous operation. Keeping the metal liquid requires the heat losses through the insulation to be compensated. These losses scale with the outer surface of the reactor rather than with its throughput, so that they are comparable with the reactor duty only at the laboratory gas velocity, where the reaction absorbs $0.80\,X$ \si{kW} per square metre of cross-section. Operation at high gas velocity therefore also reduces their share.
+
+\textit{Comparison with steam reforming:} Per mole of hydrogen, the decomposition absorbs less heat than steam reforming (37.4 against \SI{41.3}{kJ.mol^{-1}} at \SI{25}{\celsius} with steam as reactant), but it consumes twice the methane of the reforming reaction, because the carbon is not oxidised. Its efficiency on a hydrogen-only basis is therefore lower. The case for the decomposition rests instead on the absence of direct \ce{CO2} emissions, which avoids the capture of the 9--12 tonnes of \ce{CO2} per tonne of hydrogen emitted by reforming \citep{Machhammer2016}, and on the value of the solid carbon.
+
+\textit{Heat fluxes:} The methane fed per unit cross-section, 8.7 and \SI{174}{mmol.m^{-2}.s^{-1}} at the two gas velocities, absorbs $0.80\,X$ and $16.0\,X$ \si{kW} per square metre of column cross-section. Supplied through the side wall of a column of molten-metal height $H$, this heat requires a wall flux $q_w = q_{\text{cross}} D/(4H)$, at most \SI{1.7}{kW.m^{-2}} for the \SI{0.50}{m} column at the higher gas velocity and complete conversion, and \SI{1.1}{kW.m^{-2}} at its computed conversion of 63\%. Such fluxes are nearly two orders of magnitude below the average heat flux of steam-reformer tubes, of the order of \SI{100}{kW.m^{-2}} \citep{RostrupNielsen2011}, so that the wall flux does not limit the heat supply at the scale of the present columns.
+
+\textit{Temperature field of the molten metal:} The limiting step is the transport of the heat from the wall into the molten metal. At the higher gas velocity the volumetric heat sink is $q''' = q_{\text{cross}}/H = 14.0\,X$ \si{kW.m^{-3}}, which by conduction alone would produce a temperature difference of $q''' D^2/(16 \kappa_l) = 10.9\,X$ \si{K} between the wall and the axis of the \SI{0.50}{m} column. The liquid circulation and the bubble-induced turbulence reduce this difference to \SI{0.27}{K} on average and \SI{0.34}{K} at most with the complete model (Table~\ref{tab:thermal}, Fig.~\ref{fig:thermal}). Because the surface rate changes by $T_{a,s}/T^2 = 1.45\%$ per kelvin, the reaction rate decreases by 0.4\%, and the isothermal treatment of the hydrodynamic simulations is justified a posteriori. In all cases the wall heat flow balances the reaction heat to within 0.3\%, and the deficit grows with the column diameter and with the gas velocity, from \SI{0.001}{K} in the laboratory column to the values above. Defined from the computed mean deficit, the effective conductivity of the circulating molten metal is 1.5 to 2.6 times the molecular value in the \SI{0.10}{m} column and 12 to 14 times in the \SI{0.50}{m} column (last column of Table~\ref{tab:thermal}). Most of this enhancement comes from the resolved circulation rather than from the modelled turbulence. The laminar model, which carries heat only by the mean flow and by molecular conduction, gives a mean deficit within 10\% of that of the BIT models but a maximum deficit 30 to 100\% larger.
+
+Figure~\ref{fig:thermal} shows the profiles at the higher gas velocity. For $D = \SI{0.50}{m}$ with the complete model, the mean deficit increases from \SI{0.16}{K} at the bottom to \SI{0.30}{K} below the surface, as the molten metal rising in the core cools along the reaction zone, and it is nearly uniform across the cross-section (within 10\% between the axis and $r/R = 0.85$), so that the temperature drop occurs in a thin layer at the wall. The side wall supplies 94 to 99\% of the heat, and its flux increases from the bottom to the top by a factor of three (430 to \SI{1420}{W.m^{-2}}), because the metal reaching the wall at the top of the column is the coldest. In the coupled continuation of this case, which resolves the unsteady motion of the plumes, the mean and maximum deficits fall to 0.07 and \SI{0.11}{K} within \SI{15}{s} (\ref{app:thermal}). The frozen-flow deficits are therefore upper bounds, and with the resolved motion the reaction rate changes by less than 0.1\%.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_thermal}%
+\caption{Steady temperature deficit of the molten metal below the wall temperature on the time-averaged flow at $j_g = \SI{11.5}{mm.s^{-1}}$. (a) Cross-section mean and (b) minimum along the height, (c) radial profile at mid-height (0.50 to \SI{0.65}{m}), and (d) heat flux through the side wall along the height, in bands of \SI{0.1}{m}. \ref{pgfplots:th5lam}~laminar, \ref{pgfplots:th5bit}~BIT and \ref{pgfplots:th5cb}~complete model for $D = \SI{0.50}{m}$, and the complete model for \ref{pgfplots:th3cb}~$D = \SI{0.30}{m}$ and \ref{pgfplots:th1cb}~\SI{0.10}{m}.}
+\label{fig:thermal}
+\end{figure}
+
+\textit{Scale-up:} At $j_g = \SI{11.5}{mm.s^{-1}}$, a column produces $61\,X$ kg of hydrogen per day and square metre of cross-section, so that a production of one tonne per day requires about \SI{17}{m^2}, e.g.\ a single column of \SI{4.6}{m} diameter. For a fixed molten-metal height, the wall flux grows linearly with $D$, to \SI{16}{kW.m^{-2}} for this column, still below that of reformer tubes, whereas the conduction estimate of the temperature difference grows with $D^2$ and exceeds \SI{900}{K}. The heat must then be carried into the molten metal by the circulation, whose effective diffusivity grows roughly in proportion to the diameter between 0.10 and \SI{0.50}{m} (Table~\ref{tab:thermal}). Extrapolated to the \SI{4.6}{m} column, this transport reduces the temperature difference to about 4 to \SI{8}{K}, and to 1 to \SI{2}{K} with the unsteady plumes (\ref{app:thermal}). As far as the mixing of the molten metal is concerned, wall heating therefore remains possible at this scale, although the extrapolation of the circulation over an order of magnitude in diameter remains to be verified.
+
+\subsection{Carbon particle size distribution}
+\label{sec:carbon}
+
+In the simulations above, the carbon is deposited on particles of fixed initial size, and its volume fraction in the molten metal, of the order of $10^{-5}$, is too small to affect the flow or the conversion. The particle size, which determines the separation of the carbon at the surface and the value of the product, is therefore examined separately on the developed flow of the $D = \SI{0.30}{m}$ column at the higher gas velocity. Primary particles of diameter $d_p = \SI{1}{\micro m}$ are produced at the local rate of the decomposition and aggregate by turbulent shear with the kernel of \citet{Adachi1994}, $\beta_{ij} = \frac{4}{3}(0.3\pi\varepsilon/\nu_l)^{1/2} (d_i + d_j)^3$, valid for particles smaller than the Kolmogorov scale of the molten metal ($\approx \SI{40}{\micro m}$), on 41 size groups between \SI{1}{\micro m} and \SI{10}{mm}. The calculation is restarted from the flow at \SI{80}{s}, with all carbon present at the restart assigned to the primary size, and repeated with primary particles of 0.1 and \SI{10}{\micro m} and on the laminar and BIT flow fields (\ref{app:carbon}). The attachment of the non-wetted carbon to the bubbles is not represented, and no measured size distributions are available for comparison.
+
+The carbon formed during the first \SI{80}{s}, about \SI{20}{g}, had collected near the surface. Assigned to the primary size, it is mixed back into the molten metal within \SI{4}{s}, and the solid volume fraction below $z = \SI{1.10}{m}$ rises from $10^{-6}$ to $1.1 \times 10^{-4}$ (Fig.~\ref{fig:carbon}d). The results therefore describe the aggregation of molten metal loaded with about $10^{-4}$ of fine carbon, not the steady state of the reactor.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_carbon}%
+\caption{Carbon particle size in the molten metal below $z = \SI{1.10}{m}$ on the developed flow of the $D = \SI{0.30}{m}$ column at $j_g = \SI{11.5}{mm.s^{-1}}$, as the volume fraction of the carbon in each size group (volume ratio two between groups). (a) Complete model with primary particles of \SI{1}{\micro m} at \ref{pgfplots:cb1}~1, \ref{pgfplots:cb2}~2, \ref{pgfplots:cb3}~3, \ref{pgfplots:cb4}~4 and \ref{pgfplots:cb5}~\SI{5}{s} after the restart. (b) After \SI{5}{s} with primary particles of \ref{pgfplots:cbp01}~0.1, \ref{pgfplots:cbp1}~1 and \ref{pgfplots:cbp10}~\SI{10}{\micro m} (complete model). (c) After \SI{5}{s} with primary particles of \SI{1}{\micro m} for the \ref{pgfplots:cblam}~laminar, \ref{pgfplots:cbbit}~BIT and \ref{pgfplots:cbcb}~complete model. The laminar distribution keeps 96\% of the carbon at \SI{1}{\micro m}, off the scale. (d) Solid volume fraction of the molten metal below \SI{1.10}{m} versus time after the restart, for the models and with the line styles of (c).}
+\label{fig:carbon}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Carbon particles in the molten metal below $z = \SI{1.10}{m}$ five seconds after the restart, on the developed flow of the $D = \SI{0.30}{m}$ column at $j_g = \SI{11.5}{mm.s^{-1}}$. Primary particle diameter $d_p$, turbulence model, solid volume fraction $\alpha_s$, volume-median diameter $d_{50}$ and its ratio to the primary diameter, and volume fractions of the carbon in particles larger than 10 and \SI{100}{\micro m}.}
+\label{tab:carbon}
+\footnotesize
+\begin{tabular}{llrrrrr}
+\toprule
+$d_p$ (\si{\micro m}) & Model & $10^4\alpha_s$ & $d_{50}$ (\si{\micro m}) & $d_{50}/d_p$ & $> \SI{10}{\micro m}$ (\%) & $> \SI{100}{\micro m}$ (\%) \\
+\midrule
+1   & laminar   & 0.75 & 1.0  &  1.0 & 3.9 & 0.02 \\
+1   & BIT       & 1.01 & 7.8  &  7.8 & 49  & 0.00 \\
+1   & BIT + C/B & 1.09 & 10.5 & 10.5 & 61  & 0.4 \\
+0.1 & BIT + C/B & 0.99 & 1.0  & 10.2 & 1.5 & 0.00 \\
+10  & BIT + C/B & 1.02 & 108  & 10.8 & 97  & 63 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With the complete model, the median diameter of the carbon below $z = \SI{1.10}{m}$ grows from \SI{6}{\micro m} after \SI{1}{s} to \SI{10.5}{\micro m} after \SI{5}{s} (Fig.~\ref{fig:carbon}a). The aggregation takes place where the carbon is concentrated, in the surface layer and in the dense streaks that leave it, where $\alpha_s$ reaches 0.01 to 0.3 and the number of particles halves within tens of milliseconds, rather than in the bulk, where this would take about half a minute. After \SI{5}{s} the median diameter is about ten times the primary diameter for $d_p = 0.1$, 1 and \SI{10}{\micro m} (Fig.~\ref{fig:carbon}b, Table~\ref{tab:carbon}), as expected for a shear kernel, with which the number of particles decays at a rate independent of their size. The turbulence matters more than the primary size (Fig.~\ref{fig:carbon}c). Without a turbulence model the kernel vanishes, and 96\% of the carbon keeps its primary size. With bubble-induced turbulence alone the median reaches \SI{7.8}{\micro m}, and with the complete model \SI{10.5}{\micro m}. The two flow fields have a similar turbulent kinetic energy averaged over the molten metal (Table~\ref{tab:mechanisms}), and the complete model holds 18\% more gas, so the faster aggregation arises locally, in the surface layer where the carbon aggregates.
+
+Only the aggregates that reach the surface separate. Aggregates of \SI{100}{\micro m} rise at about \SI{16}{mm.s^{-1}} relative to the molten metal and leave the lower part of the column within a minute, whereas particles of \SI{10}{\micro m} (\SI{0.16}{mm.s^{-1}}) follow the circulation. Below $z = \SI{1.10}{m}$ almost all carbon is finer than \SI{100}{\micro m}, whereas above this plane the fraction coarser than \SI{100}{\micro m} rises from 13 to 63\% between 1 and \SI{5}{s}, so that the fine carbon reaches a separable size only in the surface layer. The calculation therefore gives the mechanism and the time scales of the aggregation, not the final size of the product, which would require the attachment of the carbon to the bubbles and the removal of the aggregates over the residence time of the carbon, of minutes.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+A three-phase Eulerian model of methane decomposition in molten \ce{Ni_{0.27}Bi_{0.73}} bubble columns has been developed, combining homogeneous kinetics, an interfacial-area-dependent catalytic surface reaction, population balances for bubbles and carbon particles, bubble-induced turbulence, and bubble coalescence and breakup.
+
+The one-dimensional reduced-order model reproduces the measured conversions at 1040 and \SI{1065}{\celsius} with the kinetics of \citet{Catalan2022}, and the one-dimensional Eulerian simulation agrees with it to within 0.2 percentage points, which verifies the implementation of the surface reaction. The catalytic surface reaction is the dominant pathway, and the conversion is controlled by the bubble surface-to-volume ratio. Because conversion data test only the product of the surface rate constant and the interfacial area, a 20\% error in the interfacial area of any model shifts the predicted conversion of the laboratory column by about 4.5 percentage points.
+
+The three-dimensional simulation of the laboratory column predicts conversions of 83.4\% and 91.9\% at 1040 and \SI{1065}{\celsius}, 2.6 and 3.1 percentage points below the measurements, and reproduces their temperature dependence. It holds about 30\% less gas than the reduced-order model with the same drag closure, because the bubbles rise in a plume that carries the liquid upwards, but its smaller bubbles ($d_{32} = \SI{6.4}{mm}$) recover most of the interfacial area. Above a single orifice, the plume can settle into an unstable axisymmetric steady state that breaks up only after 55 to \SI{100}{s}, and statistics taken before the break-up underestimate the conversion by up to 16 percentage points.
+
+In the larger columns, coalescence and breakup change the conversion more than any other mechanism, except in the \SI{0.10}{m} column at the higher gas velocity, where the dispersion of the single plume by the bubble-induced turbulence matters more. At the laboratory gas velocity, breakup driven by the bubble slip limits the bubbles to about \SI{6}{mm} ($0.74\,d_{\text{crit}}$), more than doubles the interfacial area and raises the conversion by 17 to 18 percentage points. At the twenty-fold higher gas velocity, wake-entrainment coalescence offsets most of this gain, and the net effect of 5 to 6 percentage points is the difference of two opposing contributions of 16 and 27 percentage points. At fixed orifice pitch, the conversion increases with the column diameter because the gas of the multi-orifice columns is spread more uniformly over the cross-section and resides longer, while the bubble size is independent of the diameter. A twenty-fold increase of the gas velocity lowers the conversion by 6 to 24 percentage points, because the interfacial area grows only nine- to eighteen-fold.
+
+These conclusions rest on coalescence and breakup closures developed and calibrated for aqueous systems, which act near the critical diameter of the transition to cap bubbles, the injected bubble size in the molten metal. At the higher gas velocity their net effect is of the order of the mesh uncertainty (up to 8\%), and the interfacial area of all models, that of spherical bubbles, underestimates the surface of the oblate bubbles of this size by 8 to 15\%. Bubble size distributions measured in liquid-metal columns at gas volume fractions of several percent are needed to calibrate these closures.
+
+With the heat supplied through the walls, the molten metal stays within \SI{0.35}{K} of the wall temperature in all columns up to \SI{0.50}{m} on the time-averaged flow, and to about \SI{0.1}{K} when the unsteady motion of the plumes is resolved, which justifies the isothermal simulations. The required wall flux is nearly two orders of magnitude below that of reformer tubes. The carbon aggregates by turbulent shear in the concentrated surface layer, where its median diameter reaches about ten times the primary size within five seconds, whereas only aggregates of about \SI{100}{\micro m} separate at the surface.
+
+Taken together, these results show how the three-phase model can support the scale-up of molten-metal bubble column reactors. It predicts the conversion as a function of the column diameter, the orifice layout and the gas velocity through the interfacial area, which neither a fixed injected bubble diameter nor a column-scale correlation captures. The correlation of \citet{AkitaYoshida1974}, for example, predicts bubbles three to four times smaller than computed for the wider columns at the higher gas velocity. Reduced-order models intended for rapid design studies therefore require a bubble-size closure that accounts for breakup and, at elevated gas volume fraction, for coalescence, and the three-dimensional simulations provide the data to formulate it. The same simulations quantify the energy and heat requirements of the reactor. Without heat recovery, the energy demand is 11.7 to \SI{13.7}{kWh} per kg of hydrogen at the computed conversions, and ideal recuperation reduces it to the reaction enthalpy, \SI{6.34}{kWh} per kg. A production of one tonne of hydrogen per day at the higher gas velocity requires about \SI{17}{m^2} of cross-section, for example a single column of \SI{4.6}{m} diameter, whose wall heat flux of \SI{16}{kW.m^{-2}} is still below that of reformer tubes and whose circulation, extrapolated from the simulated columns, would keep the temperature difference in the molten metal to a few kelvin. The population balance of the carbon, finally, identifies the surface layer as the region in which the carbon aggregates to sizes that can be separated. Once the coalescence and breakup closures have been calibrated against measurements in liquid metals, the model can therefore be used to balance column diameter, gas throughput, heat supply and carbon handling in the design of such reactors.
+
+\appendix
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\section{Drag closures of the reduced-order model}
+\label{app:drag}
+
+The reduced-order model needs the drag of the bubbles only through the product $C_D Re$ of Eq.~\eqref{eq:Ki}, a function of the bubble Reynolds number $Re = u_s d_b/\nu_l$, of the E\"otv\"os number $Eo = g(\rho_l - \rho_g) d_b^2/\sigma$ and, for the closure that accounts for the swarm, of the gas volume fraction. Three closures are implemented. The results of Section~\ref{sec:1dresults} use the correlation of \citet{Tomiyama1998}, the three-dimensional model applies that of \citet{IshiiZuber1979} to the bubbles in the molten metal (Section~\ref{sec:forces}), and the comparison of the two models in Fig.~\ref{fig:3dvalidation} uses the reduced-order model with both.
+
+\subsection{Spherical particles}
+The correlation of \citet{SchillerNaumann1933} describes rigid spheres,
+\begin{equation}
+C_D Re =
+\begin{cases}
+24\left(1 + 0.15\,Re^{0.687}\right), & Re \le 1000, \\
+0.44\,Re, & Re > 1000.
+\end{cases}
+\label{eq:dragSN}
+\end{equation}
+It contains no dependence on the shape of the bubbles or on the gas volume fraction. With this closure the Reynolds number of the injected bubbles of the laboratory column exceeds $10^4$, and the drag coefficient takes its Newton value of 0.44, a fifth of the value of the two other correlations.
+
+\subsection{Deformable bubbles in a pure liquid}
+The correlation of \citet{Tomiyama1998} for bubbles in a pure liquid takes the larger of a spherical and a distorted contribution,
+\begin{equation}
+C_D Re = \max\left[\,24\min\left(1 + 0.15\,Re^{0.687},\ 3\right),\ \frac{8\,Eo\,Re}{3\,Eo + 12}\right].
+\label{eq:dragTomiyama}
+\end{equation}
+The first term is the drag of Eq.~\eqref{eq:dragSN} bounded by $C_D = 72/Re$. The second is the drag of distorted bubbles, $C_D = \frac{8}{3}\,Eo/(Eo + 4)$, which depends on the E\"otv\"os number alone and tends to the cap-bubble value $8/3$ as $Eo$ grows. The gas volume fraction does not enter. For the injected bubbles of the laboratory column ($d_b = \SI{8.09}{mm}$, $Eo = 16.5$) the distorted contribution governs and gives $C_D = 2.15$.
+
+\subsection{Deformable bubbles in a swarm}
+The correlation of \citet{IshiiZuber1979} accounts for the neighbouring bubbles through the viscosity of the mixture,
+\begin{equation}
+\mu_m = \mu_l \left(1 - \alpha_g\right)^{-2.5\,\mu^*},
+\label{eq:mum}
+\end{equation}
+with
+\begin{equation}
+\mu^* = \frac{\mu_g + 0.4\,\mu_l}{\mu_g + \mu_l},
+\label{eq:mustar}
+\end{equation}
+and through the mixture Reynolds number $Re_m = Re\,\mu_l/\mu_m$. The spherical contribution is
+\begin{equation}
+C_D Re\big|_{\text{sph}} =
+\begin{cases}
+24\left(1 + 0.1\,Re_m^{0.75}\right), & Re_m \le 1000, \\
+0.44\,Re_m, & Re_m > 1000,
+\end{cases}
+\label{eq:dragIZsph}
+\end{equation}
+the distorted contribution is
+\begin{equation}
+C_D Re\big|_{\text{ell}} = \frac{2}{3}\,E_\alpha\,\sqrt{Eo}\,Re,
+\label{eq:dragIZell}
+\end{equation}
+with
+\begin{align}
+E_\alpha &= \frac{1 + 17.67\,f^{6/7}}{18.67\,f}, \label{eq:Ealpha}\\
+f &= \frac{\mu_l}{\mu_m}\sqrt{1 - \alpha_g}, \label{eq:fIZ}
+\end{align}
+and the cap-bubble contribution is
+\begin{equation}
+C_D Re\big|_{\text{cap}} = \frac{8}{3}\,Re\left(1 - \alpha_g\right)^2.
+\label{eq:dragIZcap}
+\end{equation}
+The closure takes the distorted value, bounded above by the cap value, unless the spherical value is larger,
+\begin{equation}
+C_D Re = \max\left[\,C_D Re\big|_{\text{sph}},\ \min\left(C_D Re\big|_{\text{ell}},\ C_D Re\big|_{\text{cap}}\right)\right].
+\label{eq:dragIZ}
+\end{equation}
+At vanishing gas volume fraction $f$ and $E_\alpha$ tend to one, and the distorted contribution gives $C_D = \frac{2}{3}\sqrt{Eo}$, 2.71 for the injected bubbles, above the cap value $8/3$. The cap contribution therefore governs in the laboratory column. It gives $C_D = 2.61$ at the outlet gas volume fraction of 0.010 and decreases slowly as the gas volume fraction grows.
+
+\subsection{Comparison at the laboratory conditions}
+Table~\ref{tab:drag} and Fig.~\ref{fig:dragclosures} compare the three closures in the reduced-order model of the laboratory column at \SI{1040}{\celsius}. The Tomiyama and Ishii--Zuber closures differ by 21\% in the drag coefficient and by 10\% in the slip velocity, so that the Ishii--Zuber closure holds 11\% more gas at the outlet and reaches a conversion 2.5 percentage points higher. The measured conversion of 86\% lies between the two. The Schiller--Naumann closure, which disregards the deformation of the bubbles, lets them rise at \SI{0.49}{m.s^{-1}}, more than twice the velocity of the other closures, and underpredicts the gas volume fraction and the interfacial area by a factor of 2.5 and the conversion by 26 percentage points. The residence time of the gas in the molten metal is set by the drag of the deformed bubbles and not by the Reynolds-number dependence of a sphere, so a closure for spherical particles must not be used for bubbles of this size.
+
+\begin{table}[htbp]
+\centering
+\caption{Reduced-order model of the laboratory column at \SI{1040}{\celsius} with the three drag closures. Drag coefficient $C_D$ of the injected bubbles ($d_b = \SI{8.09}{mm}$, $Eo = 16.5$) and slip velocity $u_s$, gas volume fraction $\alpha_g$, interfacial area $a$ and methane conversion at the outlet ($z = \SI{1.15}{m}$). The conversion measured by \citet{Upham2017} at this depth is 86\%.}
+\label{tab:drag}
+\begin{tabular}{lrrrrr}
+\toprule
+Closure & $C_D$ & $u_s$ (\si{m.s^{-1}}) & $\alpha_g$ & $a$ (\si{m^{-1}}) & $X_{\mathrm{CH_4}}$ (\%) \\
+\midrule
+\citet{SchillerNaumann1933} & 0.44 & 0.490 & 0.0036 & 2.7 & 59.8 \\
+\citet{Tomiyama1998}        & 2.15 & 0.222 & 0.0091 & 6.7 & 86.2 \\
+\citet{IshiiZuber1979}      & 2.61 & 0.201 & 0.0101 & 7.5 & 88.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_dragclosures}%
+\caption{Reduced-order model of the laboratory column at \SI{1040}{\celsius} with the drag closures of \ref{pgfplots:dragtom}~\citet{Tomiyama1998}, \ref{pgfplots:dragiz}~\citet{IshiiZuber1979} and \ref{pgfplots:dragsn}~\citet{SchillerNaumann1933}. (a) Methane conversion along the height, with the measurements of \ref{pgfplots:dragupham}~\citet{Upham2017}. (b) Gas volume fraction.}
+\label{fig:dragclosures}
+\end{figure}
+
+\section{Numerical procedure, statistics and resolution}
+\label{app:numerics}
+\setcounter{table}{0}
+
+\textit{Numerical procedure:} The temporal and spatial discretisation are those of the one-dimensional case. The pressure--velocity coupling uses three outer and two non-orthogonal correctors per time step, with a limited non-orthogonal correction (coefficient 0.33) of the pressure Laplacian and of the face-normal gradients for the O-grid cells at the block corners. In the case most sensitive to the number of outer correctors ($D = \SI{0.50}{m}$ at the higher gas velocity, laminar model), a fourth corrector changes the conversion by 0.2 percentage points and leaves the gas volume fraction unchanged to three significant figures.
+
+\textit{Start-up and averaging:} Each simulation covers \SI{80}{s} of physical time, and statistics are accumulated over 40--\SI{80}{s}, after a start-up in which the injected gas replaces the initial gas volume fraction and the large-scale circulation develops. The start-up is slowest in the wider columns at the laboratory gas velocity, whose conversion still rises by 1.0 to 2.8 percentage points between the windows 20--40 and 40--\SI{80}{s}. At the higher gas velocity and in the laboratory column the two windows differ by at most 1.4 percentage points (1.9 on the finest mesh). Within the window 40--\SI{80}{s} the conversion no longer drifts, and its means over consecutive \SI{10}{s} intervals scatter by at most 1.2 percentage points about the window mean (84.3, 84.2, 85.3 and 83.1\% for $D = \SI{0.30}{m}$ with the complete model). In the \SI{0.10}{m} column at the laboratory gas velocity, the gas rising from the single orifice first forms a steady plume on the axis. This state is unstable. A displacement of the plume from the axis, seeded by round-off, doubles about every \SI{4}{s}, and after 55 to \SI{100}{s} the plume leaves the axis and meanders, which raises the gas volume fraction by one third (BIT) to two thirds (complete model) and the conversion by 8 and 16 percentage points. These simulations are therefore continued to \SI{150}{s} and averaged over 100--\SI{148}{s}. After the break-up, the means over consecutive \SI{16}{s} intervals still differ by up to 2.8 percentage points (BIT). The statistical uncertainty, estimated as the standard error of five batch means, is at most 0.3 percentage points of conversion for the laboratory column, 0.5 for $D = 0.30$ and \SI{0.50}{m} and 0.8 for $D = \SI{0.10}{m}$ (1.2 on the finest mesh).
+
+\textit{Mesh and size-group resolution:} Mesh independence is examined for $D = \SI{0.10}{m}$, for which all six configurations are repeated with cells of 7.07 and \SI{5}{mm} (refinement ratio $\sqrt{2}$), and the discretisation error is estimated by Richardson extrapolation with the grid convergence index of \citet{Roache1994}. With \SI{10}{mm} cells, the meshes of the columns of 0.10, 0.30 and \SI{0.50}{m} have \num{10080}, \num{84480} and \num{241920} cells including the headspace at the laboratory gas velocity, and \num{10920}, \num{91520} and \num{262080} at the higher one. The selected resolution is checked for $D = \SI{0.30}{m}$ at the higher gas velocity with \SI{7.5}{mm} cells. Because the mass flow per orifice is prescribed, the small variation of the orifice area with the mesh (3.4 to \SI{5.7}{cm^2}) changes only the inlet gas velocity, whose momentum flux is negligible compared with the buoyancy of the plume.
+
+Table~\ref{tab:mesh} summarises the mesh study. At the laboratory gas velocity, the 10 and \SI{7.07}{mm} meshes agree to within 0.9 percentage points of conversion with all three models, whereas the \SI{5}{mm} mesh gives 1.2 to 2.5 percentage points less than the \SI{10}{mm} mesh, 1.4 to 5.5 standard errors of its batch means. The changes are oscillatory with the laminar and BIT models and not asymptotic with the complete model. The gas volume fraction and the interfacial area follow the conversion, and the Sauter diameter changes by less than 2\%. At the higher gas velocity only the BIT model is in the asymptotic range. Its conversion decreases by 0.7 and then 0.6 percentage points (observed order 0.6, convergence index 5.4\%), and its gas volume fraction and interfacial area converge with an observed order of 2.3. With the complete model the conversion decreases by 0.6 and then 4.1 percentage points, and with the laminar model it increases by 1.2 and then 1.8. Where no convergence index can be evaluated, the spread of the conversion over the three meshes is taken as the mesh uncertainty.
+
+The differences arise in the bulk of the molten metal rather than at the free surface, because the sharper gradients of the gas fraction on the finer meshes drive a stronger plume-scale motion, which is then resolved rather than modelled. The Eulerian equations describe ensemble-averaged fields, and their closures, derived for bubbles much smaller than the averaging volume, are applied here at bubble-scale resolution on every mesh, since at the gas volume fractions of the molten metal even a \SI{10}{mm} cell holds on average less than one bubble. Cells of \SI{5}{mm} are half the bubble diameter. Refining the mesh below the bubble size sharpens gradients of the gas fraction that the closures do not describe and resolves plume-scale motion that the turbulence model is meant to represent, so that the solution changes without converging. The \SI{10}{mm} mesh is therefore retained for all columns. Its mesh uncertainty is 2 to 5\% of the conversion at the laboratory gas velocity, much smaller than the effect of coalescence and breakup, and 5\% (BIT) to 8\% (complete model) at the higher gas velocity, smaller than the difference between the laminar and BIT models in the \SI{0.10}{m} column (9 percentage points) but comparable to the effect of coalescence and breakup (5 percentage points, Section~\ref{sec:3dparametric}). For $D = \SI{0.30}{m}$ at the higher gas velocity, cells of \SI{7.5}{mm} lower the conversion of the complete model from 63.0 to 60.2\%, by 4.3\% of its value, within this uncertainty. For the laboratory column, cells of \SI{3.5}{mm} (\num{11050} cells) give a conversion of 82.9\% against 83.4\% with \SI{2.5}{mm} cells at \SI{1040}{\celsius}, with the gas volume fraction, the interfacial area and the Sauter diameter unchanged to within 0.3\%, so that its mesh uncertainty is below 1\% of the conversion.
+
+With the complete model at the higher gas velocity, three, five and nine groups per doubling of the bubble diameter give conversions of 58.2, 60.3 and 61.6\%, Sauter diameters of 9.63, 9.07 and \SI{8.96}{mm} and interfacial areas of 34.1, 37.4 and \SI{38.9}{m^{-1}}, because a finer size grid shifts the distribution towards smaller bubbles. The step from five to nine groups (1.3 percentage points) is about 60\% of the step from three to five and smaller than the mesh effect at this gas velocity, and five groups per doubling are retained.
+
+\begin{table}[htbp]
+\centering
+\caption{Mesh sensitivity for $D = \SI{0.10}{m}$. Outlet conversion with the standard error of five batch means and, averaged over the molten metal, gas volume fraction, Sauter diameter $d_{32} = 6\langle\alpha_g\rangle/\langle a\rangle$ and interfacial area, for cells of 10, 7.07 and \SI{5}{mm}. The last column is the mesh uncertainty of the conversion, the fine-grid convergence index \citep{Roache1994,Celik2008} with the observed order $p$ where the convergence is monotonic, and otherwise the spread of the conversion over the three meshes relative to the \SI{10}{mm} value, since the index is undefined for oscillatory (osc.) or non-asymptotic (n.a.) convergence. Time averages over 100--\SI{148}{s} at the lower and over 40--\SI{80}{s} at the higher gas velocity.}
+\label{tab:mesh}
+\begin{tabular}{llrrrrrrl}
+\toprule
+$j_g$ (\si{mm.s^{-1}}) & Model & $\Delta$ (mm) & $X_{\mathrm{CH_4}}$ (\%) & s.e. & $\alpha_g$ (\%) & $d_{32}$ (mm) & $a$ (\si{m^{-1}}) & uncertainty (\%) \\
+\midrule
+0.575 & laminar & 10   & 61.59 & 0.26 & 0.284 & 10.7 & 1.60 & \\
+      &         & 7.07 & 62.25 & 0.18 & 0.291 & 10.7 & 1.63 & \\
+      &         & 5    & 59.07 & 0.46 & 0.263 & 10.6 & 1.49 & 5.2 osc. \\
+      & BIT     & 10   & 61.35 & 0.69 & 0.281 & 10.7 & 1.58 & \\
+      &         & 7.07 & 62.26 & 0.47 & 0.291 & 10.7 & 1.63 & \\
+      &         & 5    & 60.18 & 0.78 & 0.269 & 10.6 & 1.52 & 3.4 osc. \\
+      & BIT + C/B & 10 & 79.61 & 0.53 & 0.366 & 6.40 & 3.43 & \\
+      &         & 7.07 & 79.47 & 0.57 & 0.367 & 6.42 & 3.43 & \\
+      &         & 5    & 77.94 & 1.23 & 0.350 & 6.52 & 3.22 & 2.1 n.a. \\
+\midrule
+11.5  & laminar & 10   & 45.88 & 0.74 & 3.60  & 10.3 & 20.9 & \\
+      &         & 7.07 & 47.10 & 0.28 & 3.75  & 10.3 & 21.8 & \\
+      &         & 5    & 48.93 & 0.36 & 4.04  & 10.4 & 23.4 & 6.6 n.a. \\
+      & BIT     & 10   & 55.14 & 0.31 & 4.89  & 10.5 & 27.9 & \\
+      &         & 7.07 & 54.45 & 0.30 & 4.73  & 10.5 & 27.1 & \\
+      &         & 5    & 53.89 & 0.23 & 4.66  & 10.5 & 26.7 & 5.4 ($p = 0.62$) \\
+      & BIT + C/B & 10 & 60.26 & 0.31 & 5.66  & 9.07 & 37.4 & \\
+      &         & 7.07 & 59.69 & 0.27 & 5.54  & 9.05 & 36.8 & \\
+      &         & 5    & 55.61 & 0.28 & 5.25  & 9.77 & 32.3 & 7.7 n.a. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Dimensionless groups of the simulated configurations}
+\label{app:dimless}
+\setcounter{table}{0}
+
+Table~\ref{tab:dimless} characterises the configurations by groups evaluated for the injected bubbles ($d_b = \SI{8.09}{mm}$, slip velocity $u_s = \SI{0.222}{m.s^{-1}}$ from the reduced-order model) and for the feed at the base pressure. The gas loading $j_g/u_s$, 0.0026 and 0.052 at the inlet and about 3.5 times larger at the surface, places all columns in the homogeneous (bubbly) regime, with the upper part of the columns at the higher gas velocity approaching the transition to heterogeneous flow at $j_g \approx$ 0.04--\SI{0.05}{m.s^{-1}} reported for low-viscosity liquids \citep{Kantarci2005}. With $Eo = 16.5$, $Mo = \num{8.0e-13}$ (about thirty times smaller than for air--water) and $Re_b \approx \num{6800}$, the injected bubbles lie in the wobbling regime of \citet{Clift1978}, at the critical diameter of the transition to cap bubbles, where both coalescence and breakup are active (Section~\ref{sec:coalbreak}). For $D \geq \SI{0.30}{m}$ the column Galilei number, and for $D = \SI{0.50}{m}$ also the Bond number, exceed the range in which the Akita--Yoshida correlation was established ($N_{Ga} \leq \num{1.79e12}$, $N_{Bo} \leq \num{4.85e4}$), and at the laboratory gas velocity $N_{Fr}$ falls below its lower limit (\num{8e-4}) for $D \geq \SI{0.10}{m}$.
+
+Further groups explain the behaviour discussed in Section~\ref{sec:results}. The circulation number $N_c$ compares the velocity scale of the buoyancy-driven liquid circulation, $(g j_g D)^{1/3}$ \citep{PanditJoshi1983}, with the slip velocity of the bubbles. It increases from 0.25 in the laboratory column to 1.7 for $D = \SI{0.50}{m}$ at the higher gas velocity, i.e.\ from bubbles rising through almost stagnant liquid to a circulation that is faster than the bubble slip and therefore controls the residence time of the gas. The surface Damk\"ohler number $Da_s = 6 k_s H/(d_b u_s)$ is 1.6 at \SI{1040}{\celsius} (2.3 at \SI{1065}{\celsius}) and exceeds the homogeneous one, $Da_h = k_f C_{\mathrm{CH_4},0}^{\,n-1} H/u_s = 0.44$ (0.71), consistent with the dominance of the catalytic pathway. Because $Da_s$ is of order unity, the conversion responds strongly to both the interfacial area and the residence time. Finally, $Da_{II} = k_s d_b/\mathcal{D}_g = 0.024$, with the methane--argon diffusivity $\mathcal{D}_g = \SI{1.4e-4}{m^2.s^{-1}}$ at the inlet \citep{Fuller1966}, shows that the decomposition is controlled by the interfacial kinetics rather than by diffusion inside the bubbles, which justifies the use of the bubble-averaged methane concentration in Eq.~\eqref{eq:rsurface}.
+
+\begin{table}[htbp]
+\centering
+\caption{Dimensionless groups of the simulated configurations ($T = \SI{1313}{K}$ unless stated, properties of Table~\ref{tab:defaults}, injected bubbles $d_b = \SI{8.09}{mm}$ with slip velocity $u_s = \SI{0.222}{m.s^{-1}}$, and feed at the base pressure of the molten metal). The laboratory column is simulated at the lower gas velocity only.}
+\label{tab:dimless}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrr}
+\toprule
+Group & Definition & \multicolumn{1}{c}{$D = \SI{0.03}{m}$} & \multicolumn{1}{c}{\SI{0.10}{m}} & \multicolumn{1}{c}{\SI{0.30}{m}} & \multicolumn{1}{c}{\SI{0.50}{m}} \\
+\midrule
+\multicolumn{6}{l}{\textit{Column scale}} \\
+Aspect ratio & $H/D$ & 38.3 & 11.5 & 3.83 & 2.30 \\
+Bond & $N_{Bo} = \rho_l g D^2/\sigma$ & 227 & \num{2.5e3} & \num{2.3e4} & \num{6.3e4} \\
+Galilei & $N_{Ga} = g D^3/\nu_l^2$ & \num{3.8e9} & \num{1.4e11} & \num{3.8e12} & \num{1.8e13} \\
+Froude, $j_g = \SI{0.575}{mm.s^{-1}}$ & $N_{Fr} = j_g/\sqrt{g D}$ & \num{1.1e-3} & \num{5.8e-4} & \num{3.3e-4} & \num{2.6e-4} \\
+\phantom{Froude,} $j_g = \SI{11.5}{mm.s^{-1}}$ & & -- & \num{1.2e-2} & \num{6.7e-3} & \num{5.2e-3} \\
+Circulation, $j_g = \SI{0.575}{mm.s^{-1}}$ & $N_c = (g j_g D)^{1/3}/u_s$ & 0.25 & 0.37 & 0.54 & 0.64 \\
+\phantom{Circulation,} $j_g = \SI{11.5}{mm.s^{-1}}$ & & -- & 1.01 & 1.46 & 1.73 \\
+\midrule
+\multicolumn{6}{l}{\textit{Bubbles and gas flow (all columns)}} \\
+E\"otv\"os & $Eo = \Delta\rho\, g d_b^2/\sigma$ & \multicolumn{4}{c}{16.5} \\
+Morton & $Mo = g \mu_l^4 \Delta\rho/(\rho_l^2 \sigma^3)$ & \multicolumn{4}{c}{\num{8.0e-13}} \\
+Reynolds & $Re_b = \rho_l u_s d_b/\mu_l$ & \multicolumn{4}{c}{\num{6.8e3}} \\
+Weber & $We_b = \rho_l u_s^2 d_b/\sigma$ & \multicolumn{4}{c}{10.2} \\
+Size ratio & $d_b/d_{\text{crit}}$ & \multicolumn{4}{c}{1.02} \\
+Gas loading (inlet) & $j_g/u_s$ & \multicolumn{4}{c}{\num{2.6e-3} and \num{5.2e-2} (about $\times 3.5$ at the surface)} \\
+Density ratio & $\rho_l/\rho_g$ & \multicolumn{4}{c}{\num{2.4e4} (feed) to \num{1.4e5} (surface)} \\
+\midrule
+\multicolumn{6}{l}{\textit{Reaction and heat (1040 and \SI{1065}{\celsius})}} \\
+Surface Damk\"ohler & $Da_s = 6 k_s H/(d_b u_s)$ & \multicolumn{4}{c}{1.6 and 2.3} \\
+Homogeneous Damk\"ohler & $Da_h = k_f C_{\mathrm{CH_4},0}^{\,n-1} H/u_s$ & \multicolumn{4}{c}{0.44 and 0.71} \\
+Second Damk\"ohler & $Da_{II} = k_s d_b/\mathcal{D}_g$ & \multicolumn{4}{c}{0.024} \\
+Prandtl (molten metal) & $Pr_l = c_{p,l}\mu_l/\kappa_l$ & \multicolumn{4}{c}{0.023} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Heat supply and temperature of the molten metal}
+\label{app:thermal}
+\setcounter{table}{0}
+
+Table~\ref{tab:thermal} lists the heat supply through the walls and the steady temperature deficit of the molten metal for all columns, gas velocities and model levels, as discussed in Section~\ref{sec:heat}.
+
+\begin{table}[htbp]
+\centering
+\caption{Heat supply through the walls on the time-averaged flow. Reaction heat $Q$ absorbed in the molten metal (W), mean heat flux through the side wall $q_s$ and through the bottom wall $q_b$ (\si{W.m^{-2}}), mean and maximum temperature deficit of the molten metal below the wall temperature, $\Delta T$ and $\Delta T_{\max}$ (K), the deficit between the wall and the axis that conduction alone would produce, $\Delta T_c = q''' D^2/(16\kappa_l)$ (K), the resulting relative decrease of the reaction rate $\delta r$ (\%), and the effective conductivity of the circulating molten metal relative to its molecular value, $\kappa_{\text{eff}}/\kappa_l = q''' D^2/(32 \kappa_l \Delta T)$. Frozen-flow solutions on the windows of Table~\ref{tab:mesh} and Fig.~\ref{fig:3dparametric}, with $\kappa_l = \SI{20}{W.m^{-1}.K^{-1}}$ and $Pr_t = 0.85$, without the transport by the resolved fluctuations (upper bounds of the deficits).}
+\label{tab:thermal}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllrrrrrrrr}
+\toprule
+$j_g$ (\si{mm.s^{-1}}) & $D$ (m) & Model & $Q$ & $q_s$ & $q_b$ & $\Delta T$ & $\Delta T_{\max}$ & $\Delta T_c$ & $\delta r$ & $\kappa_{\text{eff}}/\kappa_l$ \\
+\midrule
+0.575  & 0.10  & laminar                &    4.0 &     11 &      3 &  0.005 &  0.015 &  0.01 &  0.01 &   1.5 \\
+       &       & BIT                    &    4.0 &     11 &      2 &  0.004 &  0.011 &  0.01 &  0.01 &   1.7 \\
+       &       & BIT + C/B              &    5.1 &     14 &      4 &  0.005 &  0.013 &  0.02 &  0.01 &   1.6 \\
+       & 0.30  & laminar                &   39.3 &     34 &     12 &  0.014 &  0.030 &  0.14 &  0.02 &   4.8 \\
+       &       & BIT                    &   38.9 &     34 &     11 &  0.012 &  0.019 &  0.13 &  0.02 &   5.4 \\
+       &       & BIT + C/B              &   48.2 &     42 &     11 &  0.016 &  0.027 &  0.17 &  0.03 &   5.1 \\
+       & 0.50  & laminar                &    111 &     56 &     27 &  0.025 &  0.041 &  0.38 &  0.04 &   7.8 \\
+       &       & BIT                    &    111 &     55 &     33 &  0.021 &  0.033 &  0.38 &  0.03 &   9.2 \\
+       &       & BIT + C/B              &    138 &     70 &     36 &  0.026 &  0.041 &  0.48 &  0.04 &   9.1 \\
+11.5   & 0.10  & laminar                &   62.3 &    153 &     16 &  0.051 &  0.136 &  0.22 &  0.09 &   2.1 \\
+       &       & BIT                    &   73.7 &    179 &    119 &  0.048 &  0.070 &  0.25 &  0.09 &   2.6 \\
+       &       & BIT + C/B              &   80.3 &    196 &     86 &  0.052 &  0.070 &  0.27 &  0.09 &   2.6 \\
+       & 0.30  & laminar                &    665 &    538 &     89 &  0.173 &  0.340 &  2.25 &  0.26 &   6.5 \\
+       &       & BIT                    &    686 &    544 &    277 &  0.134 &  0.164 &  2.31 &  0.21 &   8.6 \\
+       &       & BIT + C/B              &    754 &    600 &    275 &  0.150 &  0.188 &  2.50 &  0.23 &   8.3 \\
+       & 0.50  & laminar                &   1860 &    866 &    469 &  0.264 &  0.413 &  6.28 &  0.42 &  11.9 \\
+       &       & BIT                    &   1942 &    899 &    538 &  0.236 &  0.292 &  6.50 &  0.37 &  13.8 \\
+       &       & BIT + C/B              &   2103 &    984 &    491 &  0.266 &  0.337 &  6.98 &  0.41 &  13.1 \\
+0.575  & 0.03  & \SI{1040}{\celsius}    &    0.5 &      4 &      4 &  0.001 &  0.004 &  0.00 &  0.00 &   1.2 \\
+       &       & \SI{1065}{\celsius}    &    0.5 &      5 &      7 &  0.001 &  0.005 &  0.00 &  0.00 &   1.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Coupled non-isothermal continuation:} The frozen-flow temperature fields of Section~\ref{sec:heat} omit the transport of heat by the resolved fluctuations of the flow. They are checked by continuing the simulation for $D = \SI{0.50}{m}$ at the higher gas velocity with the complete model from 80 to \SI{95}{s}, starting from the steady temperature field, with the temperatures of the three phases solved, the gas and the carbon thermally slaved to the metal and the reaction heat removed from the energy balance of the molten metal. The mean and maximum deficits fall from 0.26 and \SI{0.34}{K} at the restart to 0.15 and \SI{0.24}{K} after \SI{5}{s}, 0.10 and \SI{0.16}{K} after \SI{10}{s} and 0.07 and \SI{0.11}{K} after \SI{15}{s}, and an exponential fit of the last ten seconds extrapolates to about 0.04 and \SI{0.03}{K}. The unsteady motion of the plumes, which the time-averaged flow and the modelled turbulence of the frozen-flow solution do not contain, therefore transports several times more heat than they do.
+
+In the frozen-flow solutions, the deficit with the laminar model is largest in the descending layer at the wall, where the fast downflow carries the cold metal from the top faster than conduction heats it. At the laboratory gas velocity the pattern of Fig.~\ref{fig:thermal} holds at one twentieth of the heat.
+
+\textit{Heat transport in a column of \SI{4.6}{m} diameter:} The effective diffusivity of the circulating molten metal, $\kappa_{\text{eff}}/(\rho_l c_{p,l})$, is \SI{1.5e-4}{m^2.s^{-1}} in the \SI{0.50}{m} column at the higher gas velocity, 13 times the molecular value, and it grows roughly in proportion to the diameter between 0.10 and \SI{0.50}{m} (Table~\ref{tab:thermal}), as expected from a velocity scale $(g j_g D)^{1/3}$ and a length scale $D$. Extrapolated with $D$ to $D^{4/3}$ to a column of \SI{4.6}{m} diameter, which produces one tonne of hydrogen per day at $j_g = \SI{11.5}{mm.s^{-1}}$, the enhancement reaches 120 to 250, and the conduction estimate of the temperature difference, more than \SI{900}{K}, falls to about 4 to \SI{8}{K}, and to 1 to \SI{2}{K} with the transport by the unsteady plumes that the coupled continuation resolves. The wall flux of this column, \SI{16}{kW.m^{-2}}, is still below that of reformer tubes.
+
+\section{Carbon aggregation}
+\label{app:carbon}
+
+The carbon size distribution of Section~\ref{sec:carbon} is represented by size groups with a volume ratio of two between consecutive groups, from the primary particle diameter up to \SI{10}{mm}. This gives 41 groups for the reference primary diameter of \SI{1}{\micro m}, and 51 and 31 groups in the two runs with primary particles of 0.1 and \SI{10}{\micro m} (Fig.~\ref{fig:carbon}b and Table~\ref{tab:carbon}). With the turbulent flow fields, the carbon formed during the \SI{80}{s} of the hydrodynamic simulation had collected almost entirely above $z = \SI{1.10}{m}$, where the millimetre particles of that simulation float, whereas in the laminar field half of it had remained below. The carbon formed after the restart, about \SI{0.1}{g.s^{-1}}, adds only 4\% to the inventory in \SI{5}{s}.
+
+With the complete model, 0.4\% of the carbon below \SI{1.10}{m} is coarser than \SI{100}{\micro m} after \SI{5}{s} (Table~\ref{tab:carbon}). In the laminar field, 96\% of the carbon remains at the primary size. The remaining 4\%, spread between 8 and \SI{200}{\micro m}, grow linearly in time and appear also in the gas above the surface, where no aggregation is possible. They are therefore a numerical artefact of the size-group transport, which sets the resolution of these distributions at a few per cent of the carbon volume. In the gas-rich region of the surface layer, where the solid fraction exceeds 0.1, the kernel without an upper size limit drives the carbon into the largest groups within seconds, and 8\% of the carbon of the column is in groups above \SI{5}{mm} after \SI{5}{s}, all of it at the wall end of the surface. This region is excluded from the distributions, and only 0.1\% of the carbon below \SI{1.10}{m} is in these groups.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Rogerio Luz Pagano:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Resources, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization, Project administration, Funding acquisition. \textbf{Humphrey Yiu:} Writing -- original draft, Writing -- review \& editing. \textbf{Ali Ozel:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Resources, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization, Project administration.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+The OpenFOAM case set-ups of all simulations, the source code of the surface reaction model, of the bubble-induced turbulence model, of the bounded wall lubrication model and of the size-group constraint, the reduced-order model, and the post-processing scripts that produce the figures and tables are available in a public repository at \url{https://github.com/aliozel/moltenMetalBCR}.
+
+\section*{Acknowledgements}
+This study was financed in part by the Coordenação de Aperfeiçoamento de Pessoal de Nível Superior - Brasil (CAPES) - PRAPG-DRI Program - process number 88887.180622/2025-00. The authors acknowledge the use of the HWU high-performance computing facility (DMOG) and associated support services in the completion of this work.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+
+\end{document}

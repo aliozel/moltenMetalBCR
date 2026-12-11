@@ -23,6 +23,7 @@ It contains the custom OpenFOAM 13 libraries, the reduced-order model, the OpenF
 | `OFSims/quasi2DCampaign/carbonProto/` | Carbon population balance restarts with nucleation at the primary size and turbulent aggregation (`make3Dcarbon.py`) and their analysis (`analyse3Dcarbon.py`) |
 | `OFSims/make_of1d_profiles.py` | Profiles of the one-dimensional Eulerian case for the manuscript |
 | `manuscriptCES/data/` | Data tables (pgfplots format, header row) of all figures and tables of the manuscript |
+| `manuscriptCES/manuscriptCES.tex`, `refs.bib`, `figures/` | Manuscript source (elsarticle) and the pgfplots sources of its figures, which read `manuscriptCES/data/`, with the compiled `manuscriptCES.pdf` |
 
 ### Custom libraries (`OFSrc/`)
 
@@ -40,7 +41,7 @@ Each library has its own `README.md` with the dictionary entries it understands.
 
 - OpenFOAM 13 (The OpenFOAM Foundation, https://openfoam.org) with MPI.
 - Python 3.9 or later. The reduced-order model uses the standard library only. The post-processing scripts use `numpy`.
-- LaTeX with `pgfplots` to rebuild the figures from `manuscriptCES/data/` (the figure sources are in the manuscript).
+- LaTeX with `elsarticle`, `pgfplots`, `siunitx` and `mhchem` to rebuild the manuscript and its figures from `manuscriptCES/data/` (`pdflatex manuscriptCES`, `bibtex manuscriptCES`, then `pdflatex` twice).
 
 ## Building the libraries
 

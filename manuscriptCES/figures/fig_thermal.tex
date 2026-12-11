@@ -1,0 +1,39 @@
+% fig_thermal.tex, read by manuscriptCES.tex through \input{figures/fig_thermal}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 2, horizontal sep=1.9cm, vertical sep=1.4cm},
+  width=0.48\linewidth, height=0.36\linewidth,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  every axis plot/.append style={line width=0.9pt},
+]
+\nextgroupplot[xlabel={$z$ (m)}, ylabel={$T_w - \overline{T}$ (K)}, xmin=0, xmax=1.15, ymin=0, ymax=0.52, ytick={0,0.1,0.2,0.3,0.4}, inlegend, legend pos=north west]
+\addplot[blue, dashed] table[x=y, y expr=-\thisrow{theta_mean_K}] {data/c3D/thermal_c3D_D500_jg11p5_lam_axial.dat};
+\label{pgfplots:th5lam}\addlegendentry{$D = \SI{0.50}{m}$, laminar}
+\addplot[red, dash dot] table[x=y, y expr=-\thisrow{theta_mean_K}] {data/c3D/thermal_c3D_D500_jg11p5_BIT_axial.dat};
+\label{pgfplots:th5bit}\addlegendentry{$D = \SI{0.50}{m}$, BIT}
+\addplot[black] table[x=y, y expr=-\thisrow{theta_mean_K}] {data/c3D/thermal_c3D_D500_jg11p5_BITCB_axial.dat};
+\label{pgfplots:th5cb}\addlegendentry{$D = \SI{0.50}{m}$, BIT + C/B}
+\addplot[gray] table[x=y, y expr=-\thisrow{theta_mean_K}] {data/c3D/thermal_c3D_D300_jg11p5_BITCB_axial.dat};
+\label{pgfplots:th3cb}\addlegendentry{$D = \SI{0.30}{m}$, BIT + C/B}
+\addplot[gray, densely dotted] table[x=y, y expr=-\thisrow{theta_mean_K}] {data/c3D/thermal_c3D_D100_jg11p5_BITCB_axial.dat};
+\label{pgfplots:th1cb}\addlegendentry{$D = \SI{0.10}{m}$, BIT + C/B}
+\nextgroupplot[xlabel={$z$ (m)}, ylabel={$T_w - T_{\min}$ (K)}, xmin=0, xmax=1.15, ymin=0, ymax=0.5]
+\addplot[blue, dashed] table[x=y, y expr=-\thisrow{theta_min_K}] {data/c3D/thermal_c3D_D500_jg11p5_lam_axial.dat};
+\addplot[red, dash dot] table[x=y, y expr=-\thisrow{theta_min_K}] {data/c3D/thermal_c3D_D500_jg11p5_BIT_axial.dat};
+\addplot[black] table[x=y, y expr=-\thisrow{theta_min_K}] {data/c3D/thermal_c3D_D500_jg11p5_BITCB_axial.dat};
+\addplot[gray] table[x=y, y expr=-\thisrow{theta_min_K}] {data/c3D/thermal_c3D_D300_jg11p5_BITCB_axial.dat};
+\addplot[gray, densely dotted] table[x=y, y expr=-\thisrow{theta_min_K}] {data/c3D/thermal_c3D_D100_jg11p5_BITCB_axial.dat};
+\nextgroupplot[xlabel={$r/R$ (--)}, ylabel={$T_w - T$ (K)}, xmin=0, xmax=1, ymin=0, ymax=0.4]
+\addplot[blue, dashed] table[x=rR, y expr=-\thisrow{theta_K}] {data/c3D/thermal_c3D_D500_jg11p5_lam_radial.dat};
+\addplot[red, dash dot] table[x=rR, y expr=-\thisrow{theta_K}] {data/c3D/thermal_c3D_D500_jg11p5_BIT_radial.dat};
+\addplot[black] table[x=rR, y expr=-\thisrow{theta_K}] {data/c3D/thermal_c3D_D500_jg11p5_BITCB_radial.dat};
+\addplot[gray] table[x=rR, y expr=-\thisrow{theta_K}] {data/c3D/thermal_c3D_D300_jg11p5_BITCB_radial.dat};
+\addplot[gray, densely dotted, restrict x to domain=0.1:1] table[x=rR, y expr=-\thisrow{theta_K}] {data/c3D/thermal_c3D_D100_jg11p5_BITCB_radial.dat};
+\nextgroupplot[xlabel={$z$ (m)}, ylabel={$q_w$ (W\,m$^{-2}$)}, xmin=0, xmax=1.15, ymin=0, restrict x to domain=0:1.1]
+\addplot[blue, dashed] table[x=y, y=q_Wm2] {data/c3D/thermal_c3D_D500_jg11p5_lam_wall.dat};
+\addplot[red, dash dot] table[x=y, y=q_Wm2] {data/c3D/thermal_c3D_D500_jg11p5_BIT_wall.dat};
+\addplot[black] table[x=y, y=q_Wm2] {data/c3D/thermal_c3D_D500_jg11p5_BITCB_wall.dat};
+\addplot[gray] table[x=y, y=q_Wm2] {data/c3D/thermal_c3D_D300_jg11p5_BITCB_wall.dat};
+\addplot[gray, densely dotted] table[x=y, y=q_Wm2] {data/c3D/thermal_c3D_D100_jg11p5_BITCB_wall.dat};
+\end{groupplot}
+\end{tikzpicture}%

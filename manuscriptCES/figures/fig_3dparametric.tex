@@ -1,0 +1,50 @@
+% fig_3dparametric.tex, read by manuscriptCES.tex through \input{figures/fig_3dparametric}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 2, horizontal sep=1.9cm, vertical sep=1.4cm, xlabels at=edge bottom},
+  width=0.48\linewidth, height=0.36\linewidth,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  xmin=0, xmax=0.55, xlabel={$D$ (m)},
+  every axis plot/.append style={line width=0.9pt, mark size=1.8pt},
+]
+\nextgroupplot[ylabel={$X_{\mathrm{CH_4}}$ (\%)}, ymin=0, ymax=100, inlegend, legend pos=south east]
+\addlegendimage{blue, dashed, mark=o, mark options={solid}}
+\label{pgfplots:plamlo}\addlegendentry{laminar}
+\addlegendimage{red, dash dot, mark=triangle, mark options={solid}}
+\label{pgfplots:pBITlo}\addlegendentry{BIT}
+\addlegendimage{black, mark=square, mark options={solid}}
+\label{pgfplots:pBITCBlo}\addlegendentry{BIT + C/B}
+\addlegendimage{black, only marks, mark=o}\addlegendentry{$j_g = \SI{0.575}{mm.s^{-1}}$}
+\addlegendimage{black, only marks, mark=*}\addlegendentry{$j_g = \SI{11.5}{mm.s^{-1}}$}
+\addlegendimage{blue, dashed, mark=*, mark options={solid}, forget plot}\label{pgfplots:plamhi}
+\addlegendimage{red, dash dot, mark=triangle*, mark options={solid}, forget plot}\label{pgfplots:pBIThi}
+\addlegendimage{black, mark=square*, mark options={solid}, forget plot}\label{pgfplots:pBITCBhi}
+\IfFileExists{data/c3D/c3D_jg0p575_lam.dat}{\addplot[blue, dashed, mark=o, mark options={solid}, forget plot] table[x=D_m, y=X_pct] {data/c3D/c3D_jg0p575_lam.dat};}{}
+\IfFileExists{data/c3D/c3D_jg0p575_BIT.dat}{\addplot[red, dash dot, mark=triangle, mark options={solid}, forget plot] table[x=D_m, y=X_pct] {data/c3D/c3D_jg0p575_BIT.dat};}{}
+\IfFileExists{data/c3D/c3D_jg0p575_BITCB.dat}{\addplot[black, mark=square, mark options={solid}, forget plot] table[x=D_m, y=X_pct] {data/c3D/c3D_jg0p575_BITCB.dat};}{}
+\IfFileExists{data/c3D/c3D_jg11p5_lam.dat}{\addplot[blue, dashed, mark=*, mark options={solid}, forget plot] table[x=D_m, y=X_pct] {data/c3D/c3D_jg11p5_lam.dat};}{}
+\IfFileExists{data/c3D/c3D_jg11p5_BIT.dat}{\addplot[red, dash dot, mark=triangle*, mark options={solid}, forget plot] table[x=D_m, y=X_pct] {data/c3D/c3D_jg11p5_BIT.dat};}{}
+\IfFileExists{data/c3D/c3D_jg11p5_BITCB.dat}{\addplot[black, mark=square*, mark options={solid}, forget plot] table[x=D_m, y=X_pct] {data/c3D/c3D_jg11p5_BITCB.dat};}{}
+\nextgroupplot[ylabel={$\alpha_g$ (\%)}, ymin=0]
+\IfFileExists{data/c3D/c3D_jg0p575_lam.dat}{\addplot[blue, dashed, mark=o, mark options={solid}, forget plot] table[x=D_m, y=alpha_pct] {data/c3D/c3D_jg0p575_lam.dat};}{}
+\IfFileExists{data/c3D/c3D_jg0p575_BIT.dat}{\addplot[red, dash dot, mark=triangle, mark options={solid}, forget plot] table[x=D_m, y=alpha_pct] {data/c3D/c3D_jg0p575_BIT.dat};}{}
+\IfFileExists{data/c3D/c3D_jg0p575_BITCB.dat}{\addplot[black, mark=square, mark options={solid}, forget plot] table[x=D_m, y=alpha_pct] {data/c3D/c3D_jg0p575_BITCB.dat};}{}
+\IfFileExists{data/c3D/c3D_jg11p5_lam.dat}{\addplot[blue, dashed, mark=*, mark options={solid}, forget plot] table[x=D_m, y=alpha_pct] {data/c3D/c3D_jg11p5_lam.dat};}{}
+\IfFileExists{data/c3D/c3D_jg11p5_BIT.dat}{\addplot[red, dash dot, mark=triangle*, mark options={solid}, forget plot] table[x=D_m, y=alpha_pct] {data/c3D/c3D_jg11p5_BIT.dat};}{}
+\IfFileExists{data/c3D/c3D_jg11p5_BITCB.dat}{\addplot[black, mark=square*, mark options={solid}, forget plot] table[x=D_m, y=alpha_pct] {data/c3D/c3D_jg11p5_BITCB.dat};}{}
+\nextgroupplot[ylabel={$d_{32}$ (mm)}, ymin=0]
+\IfFileExists{data/c3D/c3D_jg0p575_lam.dat}{\addplot[blue, dashed, mark=o, mark options={solid}, forget plot] table[x=D_m, y=d32_mm] {data/c3D/c3D_jg0p575_lam.dat};}{}
+\IfFileExists{data/c3D/c3D_jg0p575_BIT.dat}{\addplot[red, dash dot, mark=triangle, mark options={solid}, forget plot] table[x=D_m, y=d32_mm] {data/c3D/c3D_jg0p575_BIT.dat};}{}
+\IfFileExists{data/c3D/c3D_jg0p575_BITCB.dat}{\addplot[black, mark=square, mark options={solid}, forget plot] table[x=D_m, y=d32_mm] {data/c3D/c3D_jg0p575_BITCB.dat};}{}
+\IfFileExists{data/c3D/c3D_jg11p5_lam.dat}{\addplot[blue, dashed, mark=*, mark options={solid}, forget plot] table[x=D_m, y=d32_mm] {data/c3D/c3D_jg11p5_lam.dat};}{}
+\IfFileExists{data/c3D/c3D_jg11p5_BIT.dat}{\addplot[red, dash dot, mark=triangle*, mark options={solid}, forget plot] table[x=D_m, y=d32_mm] {data/c3D/c3D_jg11p5_BIT.dat};}{}
+\IfFileExists{data/c3D/c3D_jg11p5_BITCB.dat}{\addplot[black, mark=square*, mark options={solid}, forget plot] table[x=D_m, y=d32_mm] {data/c3D/c3D_jg11p5_BITCB.dat};}{}
+\nextgroupplot[ylabel={$a$ (m$^{-1}$)}, ymin=0]
+\IfFileExists{data/c3D/c3D_jg0p575_lam.dat}{\addplot[blue, dashed, mark=o, mark options={solid}, forget plot] table[x=D_m, y=a_1m] {data/c3D/c3D_jg0p575_lam.dat};}{}
+\IfFileExists{data/c3D/c3D_jg0p575_BIT.dat}{\addplot[red, dash dot, mark=triangle, mark options={solid}, forget plot] table[x=D_m, y=a_1m] {data/c3D/c3D_jg0p575_BIT.dat};}{}
+\IfFileExists{data/c3D/c3D_jg0p575_BITCB.dat}{\addplot[black, mark=square, mark options={solid}, forget plot] table[x=D_m, y=a_1m] {data/c3D/c3D_jg0p575_BITCB.dat};}{}
+\IfFileExists{data/c3D/c3D_jg11p5_lam.dat}{\addplot[blue, dashed, mark=*, mark options={solid}, forget plot] table[x=D_m, y=a_1m] {data/c3D/c3D_jg11p5_lam.dat};}{}
+\IfFileExists{data/c3D/c3D_jg11p5_BIT.dat}{\addplot[red, dash dot, mark=triangle*, mark options={solid}, forget plot] table[x=D_m, y=a_1m] {data/c3D/c3D_jg11p5_BIT.dat};}{}
+\IfFileExists{data/c3D/c3D_jg11p5_BITCB.dat}{\addplot[black, mark=square*, mark options={solid}, forget plot] table[x=D_m, y=a_1m] {data/c3D/c3D_jg11p5_BITCB.dat};}{}
+\end{groupplot}
+\end{tikzpicture}%

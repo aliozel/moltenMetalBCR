@@ -1,0 +1,31 @@
+% fig_bsd.tex, read by manuscriptCES.tex through \input{figures/fig_bsd}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.9cm},
+  width=0.48\linewidth, height=0.36\linewidth,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  xmode=log, xmin=2, xmax=50, xtick={2,5,10,20,50}, xticklabels={2,5,10,20,50},
+  xlabel={$d$ (mm)}, ymin=0, scaled y ticks=false,
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+  every axis plot/.append style={line width=0.9pt},
+]
+\nextgroupplot[ylabel={volume fraction (--)}, ymax=0.62, ytick={0,0.1,0.2,0.3}, inlegend, legend pos=north east]
+\addplot[red, dash dot] table[x=d_mm, y=V] {data/c3D/c3D_D300_jg11p5_BIT_bsd.dat};
+\label{pgfplots:bsdbit}\addlegendentry{BIT}
+\addplot[black] table[x=d_mm, y=V] {data/c3D/c3D_D300_jg11p5_BITCB_bsd.dat};
+\label{pgfplots:bsdcb}\addlegendentry{BIT + C/B}
+\addplot[teal, dashed] table[x=d_mm, y=V] {data/c3D/c3D_D300_jg11p5_BITCB_noBIT_bsd.dat};
+\label{pgfplots:bsdsst}\addlegendentry{SST + C/B}
+\addplot[orange, densely dashed] table[x=d_mm, y=V] {data/c3D/c3D_D300_jg11p5_BITCB_noIF_bsd.dat};
+\label{pgfplots:bsdnoif}\addlegendentry{no slip-driven breakup}
+\addplot[violet, densely dotted] table[x=d_mm, y=V] {data/c3D/c3D_D300_jg11p5_BITCB_noWE_bsd.dat};
+\label{pgfplots:bsdnowe}\addlegendentry{no wake entrainment}
+\addplot[gray, thin] coordinates {(5.9,0) (5.9,0.33)};
+\label{pgfplots:bsdlim}\addlegendentry{$0.74\,d_{\text{crit}}$}
+\nextgroupplot[ymax=0.3]
+\addplot[red, dash dot] table[x=d_mm, y=V] {data/c3D/c3D_D300_jg0p575_BIT_bsd.dat};
+\addplot[black] table[x=d_mm, y=V] {data/c3D/c3D_D300_jg0p575_BITCB_bsd.dat};
+\addplot[orange, densely dashed] table[x=d_mm, y=V] {data/c3D/c3D_D300_jg0p575_BITCB_noIF_bsd.dat};
+\addplot[gray, thin] coordinates {(5.9,0) (5.9,0.3)};
+\end{groupplot}
+\end{tikzpicture}%

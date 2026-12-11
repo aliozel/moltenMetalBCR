@@ -1,0 +1,21 @@
+% fig_1dsensitivity.tex, read by manuscriptCES.tex through \input{figures/fig_1dsensitivity}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.9cm},
+  width=0.48\linewidth, height=0.36\linewidth,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  every axis plot/.append style={line width=0.9pt, mark size=1.6pt},
+]
+\nextgroupplot[xlabel={$d_b$ (mm)}, ylabel={outlet $X_{\mathrm{CH_4}}$ (\%)}, ymin=0, ymax=100, xmin=3, xmax=15,
+  inlegend, legend style={at={(0.98,0.52)}, anchor=east}]
+\addplot[black, mark=*] table[x=db_mm, y=X_pct] {data/model1d_db_sensitivity.dat};
+\label{pgfplots:senscat}\addlegendentry{with catalysis}
+\addplot[black, dashed, mark=square, mark options={solid}] table[x=db_mm, y=Xnoncat_pct] {data/model1d_db_sensitivity.dat};
+\label{pgfplots:sensnc}\addlegendentry{without catalysis}
+\addplot[gray, thin, mark=none] coordinates {(8.09,0) (8.09,100)};
+\label{pgfplots:sensdb}\addlegendentry{$d_b = \SI{8.09}{mm}$}
+\nextgroupplot[xlabel={$k_s/k_{s,0}$ (--)}, ylabel={outlet $X_{\mathrm{CH_4}}$ (\%)}, ymin=60, ymax=100]
+\addplot[black, mark=*] table[x=ks_scale, y=X_pct] {data/model1d_ks_sensitivity.dat};
+\label{pgfplots:sensks}
+\end{groupplot}
+\end{tikzpicture}%

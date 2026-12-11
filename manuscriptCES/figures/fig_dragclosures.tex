@@ -1,0 +1,24 @@
+% fig_dragclosures.tex, read by manuscriptCES.tex through \input{figures/fig_dragclosures}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.9cm},
+  width=0.48\linewidth, height=0.36\linewidth,
+  xlabel={$z$ (m)}, xmin=0, xmax=1.15,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  every axis plot/.append style={line width=0.9pt},
+]
+\nextgroupplot[ylabel={$X_{\mathrm{CH_4}}$ (\%)}, ymin=0, ymax=100, inlegend, legend pos=south east]
+\addplot[black] table[x=z_m, y=conv_pct] {data/catalan_1d_reactor_profiles_tomiyama.dat};
+\label{pgfplots:dragtom}\addlegendentry{\citet{Tomiyama1998}}
+\addplot[blue, dashed] table[x=z_m, y=conv_pct] {data/catalan_1d_reactor_profiles_ishii-zuber.dat};
+\label{pgfplots:dragiz}\addlegendentry{\citet{IshiiZuber1979}}
+\addplot[gray, dash dot] table[x=z_m, y=conv_pct] {data/catalan_1d_reactor_profiles_schiller-naumann.dat};
+\label{pgfplots:dragsn}\addlegendentry{\citet{SchillerNaumann1933}}
+\addplot[red, only marks, mark=*, mark size=1.5pt] table[x=z, y=X_pct] {data/upham2017_conv1040.dat};
+\label{pgfplots:dragupham}\addlegendentry{\citet{Upham2017}}
+\nextgroupplot[ylabel={$\alpha_g$ (--)}, ymin=0, ymax=0.012, scaled y ticks=false, yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3}]
+\addplot[black] table[x=z_m, y=alpha] {data/catalan_1d_reactor_profiles_tomiyama.dat};
+\addplot[blue, dashed] table[x=z_m, y=alpha] {data/catalan_1d_reactor_profiles_ishii-zuber.dat};
+\addplot[gray, dash dot] table[x=z_m, y=alpha] {data/catalan_1d_reactor_profiles_schiller-naumann.dat};
+\end{groupplot}
+\end{tikzpicture}%

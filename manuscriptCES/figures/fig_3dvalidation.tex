@@ -1,0 +1,55 @@
+% fig_3dvalidation.tex, read by manuscriptCES.tex through \input{figures/fig_3dvalidation}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 2, horizontal sep=1.9cm, vertical sep=1.4cm, xlabels at=edge bottom},
+  width=0.48\linewidth, height=0.36\linewidth,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  xmin=0, xmax=1.15, xlabel={$z$ (m)},
+  every axis plot/.append style={line width=0.9pt},
+]
+\nextgroupplot[ylabel={$X_{\mathrm{CH_4}}$ (\%)}, ymin=0, ymax=100, inlegend, legend pos=south east]
+\addplot[black] table[x=y, y=X_pct] {data/c3D/c3D_upham_T1040_BITCB_axial.dat};
+\label{pgfplots:v3d1040}\addlegendentry{3D Eulerian, \SI{1040}{\celsius}}
+\addplot[gray] table[x=y, y=X_pct] {data/c3D/c3D_upham_T1065_BITCB_axial.dat};
+\label{pgfplots:v3d1065}\addlegendentry{3D Eulerian, \SI{1065}{\celsius}}
+\addplot[blue, only marks, mark=o, mark size=1.6pt, forget plot] table[x=z, y=X_pct] {data/of1d_profiles.dat};
+\addplot[blue!50, only marks, mark=triangle, mark size=1.9pt, forget plot] table[x=z, y=X_pct] {data/of1d_profiles_1065.dat};
+\addplot[blue, dashed, forget plot] table[x=z, y=conv_pct] {data/model1d_profiles.dat};
+\addplot[blue!50, dashed, forget plot] table[x=z, y=conv_pct] {data/model1d_profiles_1065.dat};
+\addplot[blue, densely dotted, forget plot] table[x=z, y=conv_pct] {data/model1d_profiles_IZ.dat};
+\addplot[red, only marks, mark=*, mark size=1.5pt] table[x=z, y=X_pct] {data/upham2017_conv1040.dat};
+\label{pgfplots:vup1040}\addlegendentry{\citet{Upham2017}, \SI{1040}{\celsius}}
+\addplot[red, only marks, mark=square*, mark size=1.5pt] table[x=z, y=X_pct] {data/upham2017_conv1065.dat};
+\label{pgfplots:vup1065}\addlegendentry{\citet{Upham2017}, \SI{1065}{\celsius}}
+\nextgroupplot[ylabel={$\alpha_g$ (--)}, ymin=0, scaled y ticks=false, yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3}, ymax=0.0185, ytick={0,0.005,0.01}, inlegend, legend pos=north west]
+\addplot[black, forget plot] table[x=y, y=alpha] {data/c3D/c3D_upham_T1040_BITCB_axial.dat};
+\addplot[gray, forget plot] table[x=y, y=alpha] {data/c3D/c3D_upham_T1065_BITCB_axial.dat};
+\addplot[blue, only marks, mark=o, mark size=1.6pt] table[x=z, y=alpha] {data/of1d_profiles.dat};
+\label{pgfplots:v1d1040}\addlegendentry{1D Eulerian, \SI{1040}{\celsius}}
+\addplot[blue!50, only marks, mark=triangle, mark size=1.9pt] table[x=z, y=alpha] {data/of1d_profiles_1065.dat};
+\label{pgfplots:v1d1065}\addlegendentry{1D Eulerian, \SI{1065}{\celsius}}
+\addplot[blue, dashed] table[x=z, y=alpha] {data/model1d_profiles.dat};
+\label{pgfplots:vrom1040}\addlegendentry{Reduced-order model, \SI{1040}{\celsius}}
+\addplot[blue!50, dashed] table[x=z, y=alpha] {data/model1d_profiles_1065.dat};
+\label{pgfplots:vrom1065}\addlegendentry{Reduced-order model, \SI{1065}{\celsius}}
+\addplot[blue, densely dotted] table[x=z, y=alpha] {data/model1d_profiles_IZ.dat};
+\label{pgfplots:vromiz}\addlegendentry{Reduced-order model, Ishii--Zuber, \SI{1040}{\celsius}}
+\nextgroupplot[ylabel={$d_{32}$ (mm)}, ymin=4, ymax=10, inlegend, legend pos=south west]
+\addplot[black, forget plot] table[x=y, y=d32_mm] {data/c3D/c3D_upham_T1040_BITCB_axial.dat};
+\addplot[gray, forget plot] table[x=y, y=d32_mm] {data/c3D/c3D_upham_T1065_BITCB_axial.dat};
+\addplot[blue, only marks, mark=o, mark size=1.6pt, forget plot] table[x=z, y=d32_mm] {data/of1d_profiles.dat};
+\addplot[blue!50, only marks, mark=triangle, mark size=1.9pt, forget plot] table[x=z, y=d32_mm] {data/of1d_profiles_1065.dat};
+\addplot[blue, dashed, forget plot] table[x=z, y=dvs_mm] {data/model1d_profiles.dat};
+\addplot[blue, dash dot] table[x=z, y=dvs_mm] {data/catalan2022_dvs.dat};
+\label{pgfplots:vay}\addlegendentry{Akita--Yoshida, \citet{Catalan2022}}
+\nextgroupplot[ylabel={$a$ (m$^{-1}$)}, ymin=0]
+\addplot[black] table[x=y, y=a_1m] {data/c3D/c3D_upham_T1040_BITCB_axial.dat};
+\addplot[gray] table[x=y, y=a_1m] {data/c3D/c3D_upham_T1065_BITCB_axial.dat};
+\addplot[blue, only marks, mark=o, mark size=1.6pt] table[x=z, y=a_1m] {data/of1d_profiles.dat};
+\addplot[blue!50, only marks, mark=triangle, mark size=1.9pt] table[x=z, y=a_1m] {data/of1d_profiles_1065.dat};
+\addplot[blue, dashed] table[x=z, y=a_1m] {data/model1d_profiles.dat};
+\addplot[blue!50, dashed] table[x=z, y=a_1m] {data/model1d_profiles_1065.dat};
+\addplot[blue, densely dotted] table[x=z, y=a_1m] {data/model1d_profiles_IZ.dat};
+\addplot[blue, dash dot] table[x=z, y=a_1m] {data/catalan2022_a.dat};
+\end{groupplot}
+\end{tikzpicture}%

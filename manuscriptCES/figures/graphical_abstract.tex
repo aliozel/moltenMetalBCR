@@ -1,0 +1,19 @@
+% graphical_abstract.tex, read by manuscriptCES.tex through \input{figures/graphical_abstract}
+\begin{tikzpicture}[font=\small, node distance=4mm and 6mm,
+  box/.style={draw, rounded corners, align=center, minimum height=9mm, text width=27mm, fill=white},
+  arr/.style={-{Stealth[length=2.5mm]}, thick}]
+  \draw[thick, fill=gray!15] (0,0) rectangle (2.2,5.2);
+  \foreach \x/\y/\r in {0.5/0.6/0.10, 1.1/0.9/0.12, 1.7/0.7/0.09, 0.8/1.6/0.14, 1.5/1.9/0.12,
+                        0.4/2.5/0.16, 1.2/2.8/0.10, 1.8/3.0/0.18, 0.7/3.6/0.12, 1.4/3.9/0.20, 0.3/1.2/0.08}
+     \draw[fill=white] (\x,\y) circle (\r);
+  \draw[arr] (1.1,-0.6) -- (1.1,0.0) node[pos=0, below, font=\scriptsize] {\ce{CH4}/Ar};
+  \draw[arr] (1.1,5.2) -- (1.1,5.8) node[above, font=\scriptsize] {\ce{H2}, \ce{CH4}, Ar};
+  \node[font=\scriptsize, align=center] at (1.1,-1.35) {Ni$_{0.27}$Bi$_{0.73}$, \SI{1040}{\celsius}};
+  \node[box, anchor=north west] (bit) at (3.4,5.6) {bubble-induced\\ turbulence $k$, $\varepsilon$};
+  \node[box, below=of bit] (cb) {coalescence\\ and breakup};
+  \node[box, below=of cb] (d) {bubble size $d_{32}$};
+  \node[box, below=of d] (a) {interfacial area\\ $a = 6\alpha_g/d_{32}$};
+  \node[box, below=of a] (x) {catalytic surface\\ reaction, $X_{\mathrm{CH_4}}$};
+  \draw[arr] (bit) -- (cb); \draw[arr] (cb) -- (d); \draw[arr] (d) -- (a); \draw[arr] (a) -- (x);
+  \node[align=left, right=6mm of cb, font=\scriptsize, text width=46mm] {three-phase Eulerian model:\\ gas, liquid metal, solid carbon;\\ population balances for\\ bubbles and particles;\\ 3D columns, $D = 0.1$--\SI{0.5}{m}};
+\end{tikzpicture}%

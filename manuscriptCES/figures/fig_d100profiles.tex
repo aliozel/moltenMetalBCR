@@ -1,0 +1,35 @@
+% fig_d100profiles.tex, read by manuscriptCES.tex through \input{figures/fig_d100profiles}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 2, horizontal sep=1.9cm, vertical sep=1.4cm, xlabels at=edge bottom},
+  width=0.48\linewidth, height=0.36\linewidth,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  xmin=0, xmax=1.15, xlabel={$z$ (m)},
+  every axis plot/.append style={line width=0.9pt},
+]
+\nextgroupplot[ylabel={$X_{\mathrm{CH_4}}$ (\%)}, ymin=0, ymax=100, inlegend, legend pos=north west]
+\addplot[blue, dashed] table[x=y, y=X_pct] {data/c3D/c3D_D100_jg0p575_lam_axial.dat};
+\label{pgfplots:d1lam}\addlegendentry{laminar}
+\addplot[red, dash dot] table[x=y, y=X_pct] {data/c3D/c3D_D100_jg0p575_BIT_axial.dat};
+\label{pgfplots:d1bit}\addlegendentry{BIT}
+\addplot[black] table[x=y, y=X_pct] {data/c3D/c3D_D100_jg0p575_BITCB_axial.dat};
+\label{pgfplots:d1cb}\addlegendentry{BIT + C/B}
+\addplot[gray] table[x=y, y=X_pct] {data/c3D/c3D_upham_T1040_BITCB_axial.dat};
+\label{pgfplots:d1lab}\addlegendentry{laboratory column}
+\nextgroupplot[ylabel={$\alpha_g$ (--)}, ymin=0]
+\addplot[blue, dashed] table[x=y, y=alpha] {data/c3D/c3D_D100_jg0p575_lam_axial.dat};
+\addplot[red, dash dot] table[x=y, y=alpha] {data/c3D/c3D_D100_jg0p575_BIT_axial.dat};
+\addplot[black] table[x=y, y=alpha] {data/c3D/c3D_D100_jg0p575_BITCB_axial.dat};
+\addplot[gray] table[x=y, y=alpha] {data/c3D/c3D_upham_T1040_BITCB_axial.dat};
+\nextgroupplot[ylabel={$d_{32}$ (mm)}, ymin=4, ymax=14]
+\addplot[blue, dashed] table[x=y, y=d32_mm] {data/c3D/c3D_D100_jg0p575_lam_axial.dat};
+\addplot[red, dash dot] table[x=y, y=d32_mm] {data/c3D/c3D_D100_jg0p575_BIT_axial.dat};
+\addplot[black] table[x=y, y=d32_mm] {data/c3D/c3D_D100_jg0p575_BITCB_axial.dat};
+\addplot[gray] table[x=y, y=d32_mm] {data/c3D/c3D_upham_T1040_BITCB_axial.dat};
+\nextgroupplot[ylabel={$a$ (m$^{-1}$)}, ymin=0]
+\addplot[blue, dashed] table[x=y, y=a_1m] {data/c3D/c3D_D100_jg0p575_lam_axial.dat};
+\addplot[red, dash dot] table[x=y, y=a_1m] {data/c3D/c3D_D100_jg0p575_BIT_axial.dat};
+\addplot[black] table[x=y, y=a_1m] {data/c3D/c3D_D100_jg0p575_BITCB_axial.dat};
+\addplot[gray] table[x=y, y=a_1m] {data/c3D/c3D_upham_T1040_BITCB_axial.dat};
+\end{groupplot}
+\end{tikzpicture}%
